@@ -1,0 +1,14 @@
+{
+  "type": "array",
+  "items": {
+    "required": ["module_id", "skill", "error", "strategy", "time"],
+    "properties": {
+      "module_id": "string",
+      "skill": "string",
+      "error": "string",
+      "strategy": "string",
+      "next_step": "string",
+      "time": "number"
+    }
+  }
+}

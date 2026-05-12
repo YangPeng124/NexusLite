@@ -1,0 +1,13 @@
+{
+  "type": "array",
+  "items": {
+    "required": ["module_id", "locked", "owner", "time"],
+    "properties": {
+      "module_id": "string",
+      "locked": "boolean",
+      "owner": "string",
+      "task_id": "string",
+      "time": "number"
+    }
+  }
+}

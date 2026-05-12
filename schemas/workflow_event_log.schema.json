@@ -1,0 +1,13 @@
+{
+  "type": "array",
+  "items": {
+    "required": ["event_id", "module_id", "event_type", "detail", "time"],
+    "properties": {
+      "event_id": "string",
+      "module_id": "string",
+      "event_type": "string",
+      "detail": "object",
+      "time": "number"
+    }
+  }
+}

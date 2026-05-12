@@ -1,0 +1,20 @@
+{
+  "type": "array",
+  "items": {
+    "required": ["contract_id", "module_id", "version", "contract_type", "item_id", "owner_agent", "required", "status", "created_at", "updated_at"],
+    "properties": {
+      "contract_id": "string",
+      "module_id": "string",
+      "version": "string",
+      "contract_type": "string",
+      "item_id": "string",
+      "owner_agent": "string",
+      "required": "boolean",
+      "source_slice_id": "string",
+      "status": "string",
+      "spec": "object",
+      "created_at": "number",
+      "updated_at": "number"
+    }
+  }
+}

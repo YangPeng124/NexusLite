@@ -1,0 +1,19 @@
+{
+  "type": "array",
+  "items": {
+    "required": ["module_id", "title", "current_status", "version", "draft_path", "final_doc_path", "created_at", "updated_at"],
+    "properties": {
+      "module_id": "string",
+      "title": "string",
+      "current_status": "string",
+      "version": "string",
+      "priority": "string",
+      "draft_path": "string",
+      "final_doc_path": "string",
+      "slice_path": "string",
+      "last_archived_version": "string",
+      "created_at": "number",
+      "updated_at": "number"
+    }
+  }
+}

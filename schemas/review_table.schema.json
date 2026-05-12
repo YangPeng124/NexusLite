@@ -1,0 +1,15 @@
+{
+  "type": "array",
+  "items": {
+    "required": ["review_id", "module_id", "agent", "review_status", "comment", "created_at", "updated_at"],
+    "properties": {
+      "review_id": "string",
+      "module_id": "string",
+      "agent": "string",
+      "review_status": "string",
+      "comment": "string",
+      "created_at": "number",
+      "updated_at": "number"
+    }
+  }
+}

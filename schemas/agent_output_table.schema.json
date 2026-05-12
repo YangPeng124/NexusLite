@@ -1,0 +1,19 @@
+{
+  "type": "array",
+  "items": {
+    "required": ["output_id", "module_id", "agent", "version", "status", "created_at", "updated_at"],
+    "properties": {
+      "output_id": "string",
+      "module_id": "string",
+      "agent": "string",
+      "version": "string",
+      "status": "string",
+      "used_slice_ids": "array",
+      "contract_ids": "array",
+      "output_files": "array",
+      "note": "string",
+      "created_at": "number",
+      "updated_at": "number"
+    }
+  }
+}

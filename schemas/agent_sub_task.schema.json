@@ -1,0 +1,19 @@
+{
+  "type": "array",
+  "items": {
+    "required": ["task_id", "module_id", "agent", "task_type", "status", "created_at", "updated_at"],
+    "properties": {
+      "task_id": "string",
+      "module_id": "string",
+      "agent": "string",
+      "task_type": "string",
+      "status": "string",
+      "priority": "string",
+      "version": "string",
+      "slice_ids": "array",
+      "contract_ids": "array",
+      "created_at": "number",
+      "updated_at": "number"
+    }
+  }
+}

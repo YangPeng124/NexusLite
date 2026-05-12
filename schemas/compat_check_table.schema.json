@@ -1,0 +1,15 @@
+{
+  "type": "array",
+  "items": {
+    "required": ["check_id", "module_id", "compatible", "break_changes", "need_hotfix", "created_at"],
+    "properties": {
+      "check_id": "string",
+      "module_id": "string",
+      "compatible": "boolean",
+      "break_changes": "array",
+      "warnings": "array",
+      "need_hotfix": "boolean",
+      "created_at": "number"
+    }
+  }
+}

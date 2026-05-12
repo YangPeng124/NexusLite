@@ -1,0 +1,73 @@
+# NexusLite：一人调度的轻量多 Agent 工作流
+
+这是一个可复制的本地多 Agent 工作流骨架，面向“一人 Owner/Scheduler + 多个 AI Agent”开发小型 2D 联网游戏。它保留四合一文档、权限切片、角色分工、联调、测试、兼容和归档门禁；弱化四方审批，改用契约抽取、版本绑定、Agent 输出声明和一致性检查来保证多 Agent 产出一致。
+
+## 快速启动
+
+```bash
+python3 init_db.py
+python3 tools/workflow_runner.py init
+python3 tools/workflow_runner.py new-module --module-id account_register --title 用户注册 --demand "实现用户名和密码注册，包含客户端校验、服务端去重、错误提示和超时处理"
+python3 tools/workflow_runner.py finalize --module-id account_register
+python3 tools/workflow_runner.py contract-extract --module-id account_register
+python3 tools/workflow_runner.py agent-task-create --module-id account_register --priority P1
+python3 tools/workflow_runner.py read-slice --module-id account_register --agent client
+```
+
+`finalize` 会执行强文档校验：四个板块必须完整，不能包含 `TBD` 或 `待补充`，美术表、测试用例和协议表必须可抽取契约。
+
+## 常用命令
+
+```bash
+# 查看模块状态
+python3 tools/workflow_runner.py status --module-id account_register
+
+# 契约抽取与多 Agent 任务
+python3 tools/workflow_runner.py contract-list --module-id account_register
+python3 tools/workflow_runner.py agent-task-create --module-id account_register --priority P1
+
+# Agent 输出提交，--output 指向的文件必须真实存在且在工作区内
+python3 tools/workflow_runner.py agent-output-submit --module-id account_register --agent art --contract-id account_register_art_RegisterButton --output assets/RegisterButton.png
+python3 tools/workflow_runner.py agent-output-submit --module-id account_register --agent server --contract-id account_register_proto_C2S_RegisterReq --output server/register_api.py
+python3 tools/workflow_runner.py agent-output-submit --module-id account_register --agent client --contract-id account_register_proto_C2S_RegisterReq --output src/RegisterView.cs
+python3 tools/workflow_runner.py consistency-check --module-id account_register
+
+# 提交资产状态
+python3 tools/workflow_runner.py asset-submit --module-id account_register --asset-id RegisterButton --path assets/RegisterButton.png --dependency-level hard --status 已交付
+python3 tools/workflow_runner.py asset-check --module-id account_register
+
+# 联调、QA、兼容、归档
+python3 tools/workflow_runner.py linkage --module-id account_register --pass-result true
+python3 tools/workflow_runner.py self-test --module-id account_register --pass-result true --comment "自测通过"
+python3 tools/workflow_runner.py compat --module-id account_register --old-proto proto/account_register_v1.proto --new-proto proto/account_register_v2.proto
+python3 tools/workflow_runner.py archive --module-id account_register --version v0.1.0
+```
+
+真实开发默认不允许假产物路径。仅做纯流程冒烟时，可以在 `agent-output-submit` 使用 `--allow-missing-output`，但这不应用于实际模块归档。
+
+## 硬门禁
+
+- 文档定稿禁止占位内容，`module_id` 必须匹配命令参数。
+- Agent 只能提交任务绑定的 `contract_id` 和授权 `slice_id`。
+- 所有输出文件默认必须存在，并且必须位于工作区内。
+- 美术 Agent 提交的资源会校验文件存在、扩展名、命名和图片尺寸。
+- `linkage` 必须先通过 `consistency-check`。
+- `self-test` / `qa` 必须先通过联调。
+- `compat` 必须先通过自测；传入 proto 文件时会自动执行兼容检查。
+- `archive` 必须在 `compat_passed` 后执行，且 fatal / serious Bug 清零。
+
+## 目录说明
+
+- `docs/template`：四合一需求模板
+- `docs/draft`：草稿文档
+- `docs/final`：定稿文档
+- `tasks`：本地流程数据表，包含契约、Agent 输出、Bug、资产和兼容记录
+- `tasks/slices`：权限切片结果
+- `schemas`：JSON 表结构约束
+- `tools`：流程执行器、切片器、权限读取器、表校验器
+- `auto_check`：协议兼容、资源规范、依赖扫描工具
+- `skills`：各 Agent 技能接口定义
+
+## 设计边界
+
+本仓库提供的是本地可执行工作流，不直接替代 Unity 工程。真正接入 Unity 时，需要把业务目录、Proto 生成路径、资源导入路径、自动测试和构建命令映射到具体项目结构。

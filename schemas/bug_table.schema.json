@@ -1,0 +1,17 @@
+{
+  "type": "array",
+  "items": {
+    "required": ["bug_id", "module_id", "description", "source", "assigned_agent", "severity", "status", "create_time", "updated_at"],
+    "properties": {
+      "bug_id": "string",
+      "module_id": "string",
+      "description": "string",
+      "source": "string",
+      "assigned_agent": "string",
+      "severity": "string",
+      "status": "string",
+      "create_time": "number",
+      "updated_at": "number"
+    }
+  }
+}

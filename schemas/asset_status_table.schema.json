@@ -1,0 +1,16 @@
+{
+  "type": "array",
+  "items": {
+    "required": ["asset_id", "module_id", "asset_path", "dependency_level", "status", "created_at", "updated_at"],
+    "properties": {
+      "asset_id": "string",
+      "module_id": "string",
+      "asset_path": "string",
+      "dependency_level": "string",
+      "status": "string",
+      "owner": "string",
+      "created_at": "number",
+      "updated_at": "number"
+    }
+  }
+}

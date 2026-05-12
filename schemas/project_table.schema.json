@@ -1,0 +1,13 @@
+{
+  "type": "array",
+  "items": {
+    "required": ["project_id", "name", "status", "created_at", "updated_at"],
+    "properties": {
+      "project_id": "string",
+      "name": "string",
+      "status": "string",
+      "created_at": "number",
+      "updated_at": "number"
+    }
+  }
+}

@@ -1,0 +1,86 @@
+NexusLite 轻量多 Agent 工作流目录结构说明
+=========================================
+
+.
+├── AGENTS.md
+│   └── 一人 Owner + 调度中枢 + 多 Agent 执行章程。
+├── PLAN.md
+│   └── 契约型一致性流程与模块状态机说明。
+├── README.md
+│   └── 项目使用说明与常用命令入口。
+├── workflow_prompt.txt
+│   └── 给调度中枢 / Agent 使用的全局工作提示。
+├── workflow_exception_handling.md
+│   └── 流程异常处理规则。
+├── art_asset_dependency.md
+│   └── 美术资源 hard / soft 依赖分级规则。
+├── init_db.py
+│   └── 初始化目录和 tasks 数据表。
+├── core_scheduler.py
+│   └── 调度核心辅助函数：状态更新、模块锁、Bug、归档。
+│
+├── docs/
+│   ├── template/four_in_one_template.md
+│   │   └── 面向 2D 联网小游戏的四合一需求文档模板。
+│   ├── draft/
+│   │   └── 草稿文档目录。
+│   └── final/
+│       └── 定稿文档目录。
+│
+├── skills/
+│   ├── scheduler_skills.md
+│   ├── planner_skills.md
+│   ├── code_skills.md
+│   ├── art_skills.md
+│   ├── qa_skills.md
+│   └── server_skills.md
+│       └── 各 Agent 技能接口定义。
+│
+├── tools/
+│   ├── workflow_runner.py
+│   │   └── 主入口：建模块、定稿、切片、契约抽取、Agent 任务、输出提交、一致性检查、联调、自测、兼容、归档。
+│   ├── contract_extractor.py
+│   │   └── 从定稿切片抽取 logic / art / test / network_proto 契约。
+│   ├── doc_validator.py
+│   ├── doc_slicer.py
+│   ├── slice_reader.py
+│   ├── table_store.py
+│   └── table_validator.py
+│
+├── schemas/
+│   └── tasks 目录内各 JSON 数据表的结构约束，包含 contract_table、agent_output_table、retrospective_table。
+│
+├── tasks/
+│   ├── contract_table.json
+│   │   └── 从四合一文档抽取的可校验契约。
+│   ├── agent_output_table.json
+│   │   └── Agent 输出声明：版本、切片、契约、产物路径。
+│   ├── retrospective_table.json
+│   │   └── 模块复盘沉淀。
+│   ├── module_task_table.json
+│   ├── agent_sub_task.json
+│   ├── asset_status_table.json
+│   ├── bug_table.json
+│   ├── compat_check_table.json
+│   ├── workflow_event_log.json
+│   └── slices/
+│       └── 权限切片结果目录。
+│
+├── auto_check/
+│   ├── proto_compat_checker.py
+│   ├── asset_size_checker.py
+│   └── dependency_scanner.py
+│
+├── art_standard/
+├── 七大全局强制规范/
+├── src/
+├── server/
+├── proto/
+├── assets/
+└── config/
+
+运行时说明
+----------
+1. tasks/*.json 是本地工作流运行数据，会随着命令执行变化。
+2. tasks/*.lock 是文件锁辅助文件，不需要人工编辑。
+3. docs/draft、docs/final、tasks/slices 默认保持为空，由 new-module / finalize 生成内容。

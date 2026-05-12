@@ -1,0 +1,17 @@
+{
+  "type": "array",
+  "items": {
+    "required": ["follow_id", "module_id", "item_description", "owner", "deadline", "status", "confirmed_by"],
+    "properties": {
+      "follow_id": "string",
+      "module_id": "string",
+      "item_description": "string",
+      "owner": "string",
+      "deadline": "number",
+      "status": "string",
+      "confirmed_by": "string",
+      "created_at": "number",
+      "updated_at": "number"
+    }
+  }
+}

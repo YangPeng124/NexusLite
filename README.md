@@ -4,6 +4,8 @@
 
 ## 快速启动
 
+日常使用优先阅读 [CHAT_WORKFLOW.md](CHAT_WORKFLOW.md)。人类通过聊天提出需求、确认定稿和裁决风险；Python CLI 是调度中枢内部执行工具。
+
 ```bash
 python3 init_db.py
 python3 tools/workflow_runner.py init

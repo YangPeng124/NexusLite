@@ -54,7 +54,7 @@ def load_json(file_path, default=None):
 def save_json(file_path, data):
     path = resolve_path(file_path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    payload = json.dumps(data, ensure_ascii=False, indent=2)
+    payload = json.dumps(data, ensure_ascii=False, indent=2) + "\n"
     with table_lock(path):
         fd, tmp_name = tempfile.mkstemp(prefix=path.name, suffix=".tmp", dir=str(path.parent))
         try:

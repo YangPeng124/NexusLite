@@ -35,6 +35,24 @@ REVIEW_AGENTS = {"client", "art", "qa", "server"}
 REVIEW_STATUS = {"同意", "驳回", "部分通过-需整改", "附带建议-同意"}
 BUG_SEVERITY = {"fatal", "serious", "normal", "tiny"}
 ACTIVE_OUTPUT_STATUS = {"done", "submitted"}
+RUNTIME_DIRS = ["docs/draft", "docs/final", "tasks/slices"]
+OUTPUT_DIRS = ["src", "server", "proto", "assets", "config/excel_src", "config/csv_export"]
+RESET_TABLES = [
+    "project_table",
+    "module_task_table",
+    "agent_sub_task",
+    "asset_status_table",
+    "review_table",
+    "contract_table",
+    "agent_output_table",
+    "retrospective_table",
+    "module_lock",
+    "exception_log",
+    "bug_table",
+    "follow_up_table",
+    "compat_check_table",
+    "workflow_event_log",
+]
 FLOW_STATUS = {
     "drafting",
     "finalized",
@@ -141,6 +159,7 @@ def replace_module_row(module_id, updates):
 def cmd_init(_args):
     init_workspace(verbose=True)
     errors = validate_all_tables()
+    removed.extend(clear_lock_files())
     print_json({"ok": not errors, "errors": errors})
     raise SystemExit(1 if errors else 0)
 
@@ -920,6 +939,69 @@ def cmd_validate(_args):
     raise SystemExit(1 if errors else 0)
 
 
+def clear_directory_files(directory):
+    target = resolve_workspace_path(directory)
+    target.mkdir(parents=True, exist_ok=True)
+    removed = []
+    for path in sorted(target.rglob("*"), reverse=True):
+        if path.is_file() or path.is_symlink():
+            path.unlink()
+            removed.append(rel(path))
+        elif path.is_dir():
+            try:
+                path.rmdir()
+            except OSError:
+                pass
+    return removed
+
+
+def clear_lock_files():
+    removed = []
+    for path in ROOT.glob("tasks/*.lock"):
+        path.unlink()
+        removed.append(rel(path))
+    return removed
+
+
+def clear_pycache():
+    removed = []
+    for path in sorted(ROOT.rglob("__pycache__"), reverse=True):
+        shutil.rmtree(path)
+        removed.append(rel(path))
+    for path in ROOT.rglob("*.pyc"):
+        path.unlink()
+        removed.append(rel(path))
+    return removed
+
+
+def cmd_reset(args):
+    removed = []
+    init_workspace(verbose=False)
+    for table_name in RESET_TABLES:
+        save_table(table_name, [])
+    for directory in RUNTIME_DIRS:
+        removed.extend(clear_directory_files(directory))
+    if args.with_outputs:
+        for directory in OUTPUT_DIRS:
+            removed.extend(clear_directory_files(directory))
+    removed.extend(clear_lock_files())
+    if args.clean_cache:
+        removed.extend(clear_pycache())
+    errors = validate_all_tables()
+    removed.extend(clear_lock_files())
+    result = {
+        "ok": not errors,
+        "reset": "workspace",
+        "tables_cleared": RESET_TABLES,
+        "runtime_dirs_cleared": RUNTIME_DIRS,
+        "output_dirs_cleared": OUTPUT_DIRS if args.with_outputs else [],
+        "removed_count": len(removed),
+        "errors": errors,
+    }
+    print_json(result)
+    raise SystemExit(1 if errors else 0)
+
+
 def build_parser():
     parser = argparse.ArgumentParser(description="Executable local workflow runner.")
     sub = parser.add_subparsers(dest="cmd", required=True)
@@ -1058,6 +1140,11 @@ def build_parser():
 
     validate = sub.add_parser("validate")
     validate.set_defaults(func=cmd_validate)
+
+    reset = sub.add_parser("reset")
+    reset.add_argument("--with-outputs", action="store_true", help="also clear src/server/proto/assets/config output files")
+    reset.add_argument("--clean-cache", action="store_true", help="also remove Python cache files")
+    reset.set_defaults(func=cmd_reset)
 
     return parser
 

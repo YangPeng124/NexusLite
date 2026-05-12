@@ -67,7 +67,7 @@ def load_table(table_name):
 def save_table(table_name, rows):
     path = table_path(table_name)
     path.parent.mkdir(parents=True, exist_ok=True)
-    payload = json.dumps(rows, ensure_ascii=False, indent=2)
+    payload = json.dumps(rows, ensure_ascii=False, indent=2) + "\n"
     with file_lock(path):
         fd, tmp_name = tempfile.mkstemp(prefix=path.name, suffix=".tmp", dir=str(path.parent))
         try:

@@ -54,61 +54,67 @@
 出参：all_finish:bool, can_linkage:bool, can_archive:bool, hard_delay:bool, soft_delay:bool  
 作用：校验美术资产是否全部交付，区分强 / 弱依赖。
 
-## 10. debug_linkage_verify
+## 10. art_generate_2d
+触发时机：美术 Agent 需要生产 2D 素材  
+入参：module_id:string, contract_ids:array, output_dir:string  
+出参：generated_files:array, output_id:string  
+作用：根据 art 契约生成真实 PNG 素材，执行资源规范检查，并提交美术 Agent 输出。
+
+## 11. debug_linkage_verify
 触发时机：前后端开发完成  
 入参：module_id:string  
 出参：linkage_result:bool, error_list:array  
 作用：执行前后端联调校验，不通过自动建 Bug。
 
-## 11. bug_loop_track
+## 12. bug_loop_track
 触发时机：QA 测试阶段  
 入参：module_id:string  
 出参：bug_level_summary:obj  
 作用：跟踪 Bug 修复进度。
 
-## 12. backward_compat_check
+## 13. backward_compat_check
 触发时机：验收通过，归档前  
 入参：old_version:string, module_id:string  
 出参：compatible:bool, break_changes:array, need_hotfix:bool  
 作用：校验协议 / AB / 配置是否兼容旧版本。
 
-## 13. delivery_check_archive
+## 14. delivery_check_archive
 触发时机：测试准出 + 兼容检查完成  
 入参：module_id:string  
 出参：archive_result:bool, missing_list:array  
 作用：校验交付物，执行模块归档，解锁模块。
 
-## 14. demand_change_judge
+## 15. demand_change_judge
 触发时机：人类发起需求变更  
 入参：change_type:Enum<微调/重大重构>, module_id:string  
 出参：workflow_cmd:string, impact_needed:bool  
 作用：判定流程分支，微调自动走影响分析。
 
-## 15. exception_handler
+## 16. exception_handler
 触发时机：任意技能执行失败  
 入参：module_id:string, skill_name:string, error_info:string  
 出参：handle_strategy:Enum<挂起/降级/重试/回退/终止>, next_step:string  
 作用：统一异常处理，避免流程卡死。
 
-## 16. create_follow_up
+## 17. create_follow_up
 触发时机：一致性检查失败 / 人工评审要求整改  
 入参：module_id:string, desc:string, owner:string, deadline:timestamp  
 出参：follow_id:string  
 作用：创建整改追踪项。
 
-## 17. confirm_fix
+## 18. confirm_fix
 触发时机：整改完成  
 入参：follow_id:string, confirmed_by:string  
 出参：success:bool  
 作用：确认整改完成。
 
-## 18. create_bug
+## 19. create_bug
 触发时机：联调 / 异常  
 入参：module_id:string, desc:string, assigned_agent:string, severity:string  
 出参：bug_id:string  
 作用：自动创建 Bug 单。
 
-## 19. get_last_archived_version
+## 20. get_last_archived_version
 触发时机：兼容检查  
 入参：module_id:string  
 出参：version:string  

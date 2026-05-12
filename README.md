@@ -35,6 +35,7 @@ python3 tools/workflow_runner.py contract-list --module-id account_register
 python3 tools/workflow_runner.py agent-task-create --module-id account_register --priority P1
 
 # Agent 输出提交，--output 指向的文件必须真实存在且在工作区内
+python3 tools/workflow_runner.py art-generate --module-id account_register
 python3 tools/workflow_runner.py agent-output-submit --module-id account_register --agent art --contract-id account_register_art_RegisterButton --output assets/RegisterButton.png
 python3 tools/workflow_runner.py agent-output-submit --module-id account_register --agent server --contract-id account_register_proto_C2S_RegisterReq --output server/register_api.py
 python3 tools/workflow_runner.py agent-output-submit --module-id account_register --agent client --contract-id account_register_proto_C2S_RegisterReq --output src/RegisterView.cs
@@ -59,6 +60,7 @@ python3 tools/workflow_runner.py archive --module-id account_register --version 
 - Agent 只能提交任务绑定的 `contract_id` 和授权 `slice_id`。
 - 所有输出文件默认必须存在，并且必须位于工作区内。
 - 美术 Agent 提交的资源会校验文件存在、扩展名、命名和图片尺寸。
+- 美术 Agent 可用 `art-generate` 根据 art 契约生成 2D PNG 素材，适合 UI、按钮、输入框、背景、图标和占位资源。
 - `linkage` 必须先通过 `consistency-check`。
 - `self-test` / `qa` 必须先通过联调。
 - `compat` 必须先通过自测；传入 proto 文件时会自动执行兼容检查。

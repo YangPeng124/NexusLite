@@ -24,25 +24,31 @@
 出参：temp_asset_file_list:array  
 作用：按规范制作 2D 美术资源，区分 hard / soft 依赖。
 
-## 5. asset_standard_auto_check
+## 5. asset_generate_2d
+触发时机：美术 Agent 获得 art_asset 契约  
+入参：module_id:string, contract_ids:array, output_dir:string  
+出参：generated_asset_file_list:array, agent_output_id:string  
+作用：调用 `art-generate` 根据契约生成 PNG 资源，并自动登记美术 Agent 输出。
+
+## 6. asset_standard_auto_check
 触发时机：资源制作完成  
 入参：asset_file_list:array  
 出参：auto_check_pass:bool, error_list:array  
 作用：自动化规范校验：尺寸、命名、格式、图集。
 
-## 6. asset_self_check
+## 7. asset_self_check
 触发时机：自动化检查通过  
 入参：asset_file_list:array  
 出参：self_check_result:bool, fail_reason:array  
 作用：风格、清晰度、透明背景和 UI 可读性自检。
 
-## 7. asset_submit_status
+## 8. asset_submit_status
 触发时机：自检通过  
 入参：module_id:string, asset_list:array  
 出参：asset_status_update:bool  
 作用：提交 Agent 输出声明并更新资产状态为待审核 / 已交付。
 
-## 8. asset_rework_fix
+## 9. asset_rework_fix
 触发时机：评审驳回 / 检查不通过  
 入参：reject_info:array, auto_error:array  
 出参：reworked_asset_list:array  

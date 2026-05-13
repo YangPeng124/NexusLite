@@ -2,6 +2,7 @@
 
 agent: art
 format: single_skill
+status: inactive
 
 ## 10. asset_model_generate
 触发时机：美术 Agent 获得 art_asset 契约，且需要调用图片大模型生成正式或半正式 2D 素材  
@@ -10,6 +11,7 @@ format: single_skill
 作用：根据 art 切片和 art_asset 契约生成图片提示词，调用图片大模型产出 PNG 素材，保存到模块资产目录，并自动执行资源规范检查和 Agent 输出登记。
 
 ## 执行规则
+- 当前状态为 inactive，未得到人类 Owner 明确启用前，不得由调度中枢分发为可执行任务。
 - 仅读取 art 切片和绑定给美术 Agent 的 art_asset 契约。
 - 每个输出文件名必须匹配 `asset_id`，推荐路径为 `assets/{module_id}/{asset_id}.png`。
 - 生成素材必须满足契约中的 `size`、`format`、`asset_type`、`dependency_level` 和资产描述。

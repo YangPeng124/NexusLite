@@ -11,4 +11,4 @@
 - [asset_self_check](07_asset_self_check.md)
 - [asset_submit_status](08_asset_submit_status.md)
 - [asset_rework_fix](09_asset_rework_fix.md)
-- [asset_model_generate](10_asset_model_generate.md)
+- [asset_model_generate](10_asset_model_generate.md) - inactive

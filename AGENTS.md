@@ -16,6 +16,8 @@
 - QA Agent：测试用例生成、自测清单、Bug 分级、回归建议
 - 后端 Agent：协议维护、注册 / 登录等轻量服务端开发、联调对接
 - 兼容 Agent：协议、配置、存档、资源路径兼容检查
+- Unity Agent：Unity 工程准备、模块同步、Prefab 生成 / 检查、Unity 编译与测试执行
+- Build Agent：AssetBundle / Addressables 构建、安装包导出、构建报告整理
 
 ## 四合一文档固定板块
 1. 程序逻辑板块（logic）
@@ -29,6 +31,8 @@
 3. 美术 Agent：仅读取 art 切片
 4. QA Agent：仅读取 test 切片
 5. 后端 Agent：仅读取 network_proto 切片
+6. Unity Agent：仅读取调度中枢分发的模块产物、Unity 配置和测试规格，不读取未授权需求切片
+7. Build Agent：仅读取调度中枢分发的构建配置、归档模块清单和 Unity 构建报告
 
 ## 契约一致性规则
 1. 定稿切片后必须执行契约抽取。

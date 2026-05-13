@@ -9,6 +9,9 @@
 - `art/`：美术 Agent 技能
 - `qa/`：QA Agent 技能
 - `server/`：后端 Agent 技能
+- `unity/`：Unity 工程执行 Agent 技能
+- `build/`：Unity 资源包和安装包构建 Agent 技能
+- `compat/`：协议、配置、存档和资源路径兼容 Agent 技能
 
 文件命名约定：
 - `<序号>_<skill_name>.md`

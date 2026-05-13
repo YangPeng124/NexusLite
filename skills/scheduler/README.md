@@ -22,4 +22,6 @@
 - [confirm_fix](18_confirm_fix.md)
 - [create_bug](19_create_bug.md)
 - [get_last_archived_version](20_get_last_archived_version.md)
-- [unity_project_sync](21_unity_project_sync.md)
+- [dispatch_unity_stage](21_dispatch_unity_stage.md)
+- [dispatch_build_stage](22_dispatch_build_stage.md)
+- [dispatch_compat_stage](23_dispatch_compat_stage.md)

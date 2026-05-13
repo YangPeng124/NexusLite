@@ -100,7 +100,7 @@ NEXUSLITE_IMAGE_MODEL=图片模型名称
 - `schemas`：JSON 表结构约束
 - `tools`：流程执行器、切片器、权限读取器、表校验器
 - `auto_check`：协议兼容、资源规范、依赖扫描工具
-- `skills`：各 Agent 技能接口定义
+- `skills`：各 Agent 技能接口定义，Unity 工程执行能力由 `skills/unity` 维护
 - `config/unity_project.json`：Unity 工程路径、同步目录和 batchmode 配置
 - `tools/unity_adapter.py`：Unity 工程同步和检查适配器
 - `unity/template_project`：轻量 Unity 模板工程骨架

@@ -14,6 +14,8 @@ Python CLI 是调度中枢的内部执行工具，不是人类日常操作界面
 - 后端 Agent：根据 network_proto 契约产出服务端与协议文件。
 - QA Agent：根据 test 契约产出测试用例和自测清单。
 - 兼容 Agent：检查协议、配置、存档和资源路径兼容。
+- Unity Agent：根据调度中枢任务执行 Unity 工程准备、模块同步、Prefab 生成 / 检查和 Unity 测试。
+- Build Agent：根据调度中枢任务执行资源包构建、安装包导出和构建报告整理。
 
 ## 人类常用聊天指令
 ### 创建需求

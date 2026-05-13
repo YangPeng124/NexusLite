@@ -1,0 +1,48 @@
+{
+  "unity_project_path": "/Users/camera/WorkSpace/UnityProject",
+  "unity_executable": "/Applications/Unity/Hub/Editor/2022.3.xx/Unity.app/Contents/MacOS/Unity",
+  "client_output_root": "Assets/Game/Business",
+  "ui_output_root": "Assets/Game/UI",
+  "proto_output_root": "Assets/Game/Generated/Proto",
+  "art_output_root": "Assets/Game/Art",
+  "config_output_root": "Assets/Game/Config",
+  "compile_check_method": "",
+  "protected_paths": [
+    "Assets/Game/Core",
+    "Assets/Game/Framework/Network",
+    "Assets/Game/Framework/AssetBundle",
+    "Assets/Game/Hotfix/HybridCLR",
+    "ProjectSettings",
+    "Packages"
+  ],
+  "sync_mappings": [
+    {
+      "source": "src/unity_client/{module_id}/Business",
+      "target_key": "client_output_root"
+    },
+    {
+      "source": "src/unity_client/{module_id}/Scripts",
+      "target_key": "client_output_root"
+    },
+    {
+      "source": "src/unity_client/{module_id}/UI",
+      "target_key": "ui_output_root"
+    },
+    {
+      "source": "src/unity_client/{module_id}/Generated/Proto",
+      "target_key": "proto_output_root"
+    },
+    {
+      "source": "src/unity_client/{module_id}/Config",
+      "target_key": "config_output_root"
+    },
+    {
+      "source": "assets/{module_id}",
+      "target_key": "art_output_root"
+    },
+    {
+      "source": "proto/generated/csharp/{module_id}",
+      "target_key": "proto_output_root"
+    }
+  ]
+}

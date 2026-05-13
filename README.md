@@ -50,6 +50,10 @@ python3 tools/workflow_runner.py linkage --module-id account_register --pass-res
 python3 tools/workflow_runner.py self-test --module-id account_register --pass-result true --comment "自测通过"
 python3 tools/workflow_runner.py compat --module-id account_register --old-proto proto/account_register_v1.proto --new-proto proto/account_register_v2.proto
 python3 tools/workflow_runner.py archive --module-id account_register --version v0.1.0
+
+# Unity 工程同步与检查
+python3 tools/workflow_runner.py unity-sync --module-id account_register
+python3 tools/workflow_runner.py unity-test --module-id account_register --mode compile
 ```
 
 真实开发默认不允许假产物路径。仅做纯流程冒烟时，可以在 `agent-output-submit` 使用 `--allow-missing-output`，但这不应用于实际模块归档。
@@ -95,6 +99,8 @@ NEXUSLITE_IMAGE_MODEL=图片模型名称
 - `tools`：流程执行器、切片器、权限读取器、表校验器
 - `auto_check`：协议兼容、资源规范、依赖扫描工具
 - `skills`：各 Agent 技能接口定义
+- `config/unity_project.json`：Unity 工程路径、同步目录和 batchmode 配置
+- `tools/unity_adapter.py`：Unity 工程同步和检查适配器
 
 ## 设计边界
 

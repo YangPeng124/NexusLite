@@ -30,6 +30,7 @@ from tools.doc_slicer import slice_doc  # noqa: E402
 from tools.doc_validator import validate_doc  # noqa: E402
 from tools.slice_reader import read_slices, render_slices  # noqa: E402
 from tools.table_store import load_table, now_ts, save_table, upsert_row, validate_all_tables  # noqa: E402
+from tools.unity_adapter import run_unity_check, sync_unity_module  # noqa: E402
 
 
 REVIEW_AGENTS = {"client", "art", "qa", "server"}
@@ -1000,6 +1001,27 @@ def cmd_validate(_args):
     raise SystemExit(1 if errors else 0)
 
 
+def cmd_unity_sync(args):
+    require_module(args.module_id)
+    result = sync_unity_module(args.module_id, config_path=args.config)
+    event(args.module_id, "unity_sync_finished", result)
+    print_json(result)
+    raise SystemExit(0 if result.get("ok") else 1)
+
+
+def cmd_unity_test(args):
+    require_module(args.module_id)
+    result = run_unity_check(
+        args.module_id,
+        mode=args.mode,
+        config_path=args.config,
+        execute_method=args.execute_method,
+    )
+    event(args.module_id, "unity_check_finished", result)
+    print_json(result)
+    raise SystemExit(0 if result.get("ok") else 1)
+
+
 def clear_directory_files(directory):
     target = resolve_workspace_path(directory)
     target.mkdir(parents=True, exist_ok=True)
@@ -1208,6 +1230,18 @@ def build_parser():
 
     validate = sub.add_parser("validate")
     validate.set_defaults(func=cmd_validate)
+
+    unity_sync = sub.add_parser("unity-sync")
+    unity_sync.add_argument("--module-id", required=True)
+    unity_sync.add_argument("--config", default="")
+    unity_sync.set_defaults(func=cmd_unity_sync)
+
+    unity_test = sub.add_parser("unity-test")
+    unity_test.add_argument("--module-id", required=True)
+    unity_test.add_argument("--mode", default="compile", choices=["compile", "editmode", "playmode"])
+    unity_test.add_argument("--config", default="")
+    unity_test.add_argument("--execute-method", default="")
+    unity_test.set_defaults(func=cmd_unity_test)
 
     reset = sub.add_parser("reset")
     reset.add_argument("--with-outputs", action="store_true", help="also clear src/server/proto/assets/config output files")

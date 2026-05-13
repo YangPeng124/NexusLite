@@ -1,0 +1,21 @@
+{
+  "name": "NexusLite.Workflow.Tests",
+  "rootNamespace": "NexusLite.Workflow.Tests",
+  "references": [
+    "NexusLite.Workflow.Runtime"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": false,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false,
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ]
+}

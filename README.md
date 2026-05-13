@@ -52,6 +52,8 @@ python3 tools/workflow_runner.py compat --module-id account_register --old-proto
 python3 tools/workflow_runner.py archive --module-id account_register --version v0.1.0
 
 # Unity 工程同步与检查
+python3 tools/workflow_runner.py unity-project-create --project-path /Users/camera/WorkSpace/MyUnityProject
+python3 tools/workflow_runner.py unity-flow-package-link --project-path /Users/camera/WorkSpace/MyUnityProject
 python3 tools/workflow_runner.py unity-sync --module-id account_register
 python3 tools/workflow_runner.py unity-test --module-id account_register --mode compile
 ```
@@ -101,6 +103,8 @@ NEXUSLITE_IMAGE_MODEL=图片模型名称
 - `skills`：各 Agent 技能接口定义
 - `config/unity_project.json`：Unity 工程路径、同步目录和 batchmode 配置
 - `tools/unity_adapter.py`：Unity 工程同步和检查适配器
+- `unity/template_project`：轻量 Unity 模板工程骨架
+- `unity/flow_package`：Unity 流程工具包，包含 Editor 工具、测试基座和运行时公共组件
 
 ## 设计边界
 

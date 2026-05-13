@@ -1,0 +1,9 @@
+{
+  "dependencies": {
+    "com.nexuslite.workflow": "file:../flow_package",
+    "com.unity.2d.sprite": "1.0.0",
+    "com.unity.test-framework": "1.5.1",
+    "com.unity.textmeshpro": "3.2.0",
+    "com.unity.ugui": "2.0.0"
+  }
+}

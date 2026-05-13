@@ -1,0 +1,10 @@
+{
+  "name": "com.nexuslite.workflow",
+  "version": "0.1.0",
+  "displayName": "NexusLite Workflow",
+  "description": "Unity workflow tools for NexusLite module sync, UI prefab checks, QA tests, and shared runtime helpers.",
+  "unity": "6000.0",
+  "author": {
+    "name": "NexusLite"
+  }
+}

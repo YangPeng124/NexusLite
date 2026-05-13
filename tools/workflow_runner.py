@@ -30,7 +30,7 @@ from tools.doc_slicer import slice_doc  # noqa: E402
 from tools.doc_validator import validate_doc  # noqa: E402
 from tools.slice_reader import read_slices, render_slices  # noqa: E402
 from tools.table_store import load_table, now_ts, save_table, upsert_row, validate_all_tables  # noqa: E402
-from tools.unity_adapter import run_unity_check, sync_unity_module  # noqa: E402
+from tools.unity_adapter import create_project_from_template, link_flow_package, run_unity_check, sync_unity_module  # noqa: E402
 
 
 REVIEW_AGENTS = {"client", "art", "qa", "server"}
@@ -1022,6 +1022,25 @@ def cmd_unity_test(args):
     raise SystemExit(0 if result.get("ok") else 1)
 
 
+def cmd_unity_project_create(args):
+    result = create_project_from_template(
+        args.project_path,
+        template_path=args.template,
+        package_path=args.package,
+        force=args.force,
+        update_config=not args.no_update_config,
+        config_path=args.config,
+    )
+    event("unity_project", "unity_project_created", result)
+    print_json(result)
+
+
+def cmd_unity_flow_package_link(args):
+    result = link_flow_package(args.project_path, package_path=args.package)
+    event("unity_project", "unity_flow_package_linked", result)
+    print_json(result)
+
+
 def clear_directory_files(directory):
     target = resolve_workspace_path(directory)
     target.mkdir(parents=True, exist_ok=True)
@@ -1242,6 +1261,20 @@ def build_parser():
     unity_test.add_argument("--config", default="")
     unity_test.add_argument("--execute-method", default="")
     unity_test.set_defaults(func=cmd_unity_test)
+
+    unity_project_create = sub.add_parser("unity-project-create")
+    unity_project_create.add_argument("--project-path", required=True)
+    unity_project_create.add_argument("--template", default="")
+    unity_project_create.add_argument("--package", default="")
+    unity_project_create.add_argument("--config", default="")
+    unity_project_create.add_argument("--force", action="store_true")
+    unity_project_create.add_argument("--no-update-config", action="store_true")
+    unity_project_create.set_defaults(func=cmd_unity_project_create)
+
+    unity_flow_link = sub.add_parser("unity-flow-package-link")
+    unity_flow_link.add_argument("--project-path", required=True)
+    unity_flow_link.add_argument("--package", default="")
+    unity_flow_link.set_defaults(func=cmd_unity_flow_package_link)
 
     reset = sub.add_parser("reset")
     reset.add_argument("--with-outputs", action="store_true", help="also clear src/server/proto/assets/config output files")

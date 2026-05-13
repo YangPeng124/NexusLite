@@ -8,6 +8,8 @@ from tools.table_store import now_ts
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_CONFIG = ROOT / "config" / "unity_project.json"
+DEFAULT_TEMPLATE = ROOT / "unity" / "template_project"
+DEFAULT_FLOW_PACKAGE = ROOT / "unity" / "flow_package"
 
 
 def _rel_workspace(path):
@@ -21,6 +23,14 @@ def load_unity_config(config_path=None):
     if not path.exists():
         raise SystemExit(f"unity config not found: {path}")
     return json.loads(path.read_text(encoding="utf-8"))
+
+
+def save_unity_config(config, config_path=None):
+    path = Path(config_path) if config_path else DEFAULT_CONFIG
+    if not path.is_absolute():
+        path = ROOT / path
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(config, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
 def unity_project_path(config):
@@ -43,6 +53,71 @@ def write_report(kind, module_id, payload):
     payload["report_path"] = _rel_workspace(path)
     path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
     return payload
+
+
+def update_manifest_package(project_path, package_path=None):
+    project_path = Path(project_path).expanduser().resolve()
+    package_path = Path(package_path or DEFAULT_FLOW_PACKAGE).expanduser().resolve()
+    manifest_path = project_path / "Packages" / "manifest.json"
+    if not manifest_path.exists():
+        raise SystemExit(f"Unity manifest not found: {manifest_path}")
+
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    dependencies = manifest.setdefault("dependencies", {})
+    dependencies["com.nexuslite.workflow"] = f"file:{package_path.as_posix()}"
+    manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return manifest_path
+
+
+def create_project_from_template(project_path, template_path=None, package_path=None, force=False, update_config=True, config_path=None):
+    config = load_unity_config(config_path)
+    project_path = Path(project_path).expanduser().resolve()
+    template_path = Path(template_path or config.get("template_project_path") or DEFAULT_TEMPLATE).expanduser()
+    package_path = Path(package_path or config.get("flow_package_path") or DEFAULT_FLOW_PACKAGE).expanduser()
+    if not template_path.is_absolute():
+        template_path = ROOT / template_path
+    if not package_path.is_absolute():
+        package_path = ROOT / package_path
+    template_path = template_path.resolve()
+    package_path = package_path.resolve()
+    if not template_path.exists():
+        raise SystemExit(f"Unity template project not found: {template_path}")
+    if project_path.exists() and any(project_path.iterdir()) and not force:
+        raise SystemExit(f"target project path is not empty: {project_path}; use --force to overwrite template files")
+
+    project_path.mkdir(parents=True, exist_ok=True)
+    shutil.copytree(template_path, project_path, dirs_exist_ok=True)
+    manifest_path = update_manifest_package(project_path, package_path=package_path)
+
+    config_updated = False
+    if update_config:
+        config["unity_project_path"] = str(project_path)
+        save_unity_config(config, config_path=config_path)
+        config_updated = True
+
+    result = {
+        "ok": True,
+        "project_path": str(project_path),
+        "template_path": str(template_path),
+        "flow_package_path": str(package_path),
+        "manifest_path": str(manifest_path),
+        "config_updated": config_updated,
+    }
+    return write_report("unity_project_reports", project_path.name, result)
+
+
+def link_flow_package(project_path, package_path=None):
+    project_path = Path(project_path).expanduser().resolve()
+    if not project_path.exists():
+        raise SystemExit(f"Unity project not found: {project_path}")
+    manifest_path = update_manifest_package(project_path, package_path=package_path)
+    result = {
+        "ok": True,
+        "project_path": str(project_path),
+        "flow_package_path": str(Path(package_path or DEFAULT_FLOW_PACKAGE).expanduser().resolve()),
+        "manifest_path": str(manifest_path),
+    }
+    return write_report("unity_project_reports", f"{project_path.name}_package_link", result)
 
 
 def resolve_source(pattern, module_id):

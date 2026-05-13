@@ -28,13 +28,19 @@ NexusLite 轻量多 Agent 工作流目录结构说明
 │       └── 定稿文档目录。
 │
 ├── skills/
-│   ├── scheduler_skills.md
-│   ├── planner_skills.md
-│   ├── code_skills.md
-│   ├── art_skills.md
-│   ├── qa_skills.md
-│   └── server_skills.md
-│       └── 各 Agent 技能接口定义。
+│   ├── README.md
+│   ├── scheduler/
+│   │   └── 调度中枢 Agent 单技能文件。
+│   ├── planner/
+│   │   └── 策划 Agent 单技能文件。
+│   ├── client/
+│   │   └── 客户端 Agent 单技能文件。
+│   ├── art/
+│   │   └── 美术 Agent 单技能文件。
+│   ├── qa/
+│   │   └── QA Agent 单技能文件。
+│   └── server/
+│       └── 后端 Agent 单技能文件。
 │
 ├── tools/
 │   ├── workflow_runner.py

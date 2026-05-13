@@ -1,0 +1,13 @@
+{
+  "type": "object",
+  "required": ["prefab_name", "nodes"],
+  "properties": {
+    "module_id": "string",
+    "prefab_name": "string",
+    "target_path": "string",
+    "binder": "string",
+    "canvas": "object",
+    "nodes": "array",
+    "bindings": "array"
+  }
+}

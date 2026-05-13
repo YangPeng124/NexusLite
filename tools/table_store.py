@@ -24,6 +24,7 @@ TABLES = {
     "bug_table": TASK_DIR / "bug_table.json",
     "follow_up_table": TASK_DIR / "follow_up_table.json",
     "compat_check_table": TASK_DIR / "compat_check_table.json",
+    "stage_report_table": TASK_DIR / "stage_report_table.json",
     "workflow_event_log": TASK_DIR / "workflow_event_log.json",
 }
 

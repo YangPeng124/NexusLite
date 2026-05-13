@@ -8,6 +8,7 @@
   "proto_output_root": "Assets/Game/Generated/Proto",
   "art_output_root": "Assets/Game/Art",
   "config_output_root": "Assets/Game/Config",
+  "test_output_root": "Assets/Game/Tests",
   "compile_check_method": "",
   "protected_paths": [
     "Assets/Game/Core",
@@ -45,6 +46,10 @@
     {
       "source": "proto/generated/csharp/{module_id}",
       "target_key": "proto_output_root"
+    },
+    {
+      "source": "tasks/unity_test_specs/{module_id}",
+      "target_key": "test_output_root"
     }
   ]
 }

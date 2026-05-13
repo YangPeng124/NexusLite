@@ -1,9 +1,10 @@
 import json
 import shutil
 import subprocess
+import uuid
 from pathlib import Path
 
-from tools.table_store import now_ts
+from tools.table_store import load_table, now_ts, save_table
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -55,6 +56,28 @@ def write_report(kind, module_id, payload):
     return payload
 
 
+def record_stage_report(agent, stage, status, report_path_value="", module_id="", version="", artifact_path="", summary="", detail=None):
+    now = now_ts()
+    row = {
+        "report_id": str(uuid.uuid4())[:8],
+        "module_id": module_id,
+        "agent": agent,
+        "stage": stage,
+        "status": status,
+        "version": version,
+        "report_path": report_path_value,
+        "artifact_path": artifact_path,
+        "summary": summary,
+        "detail": detail or {},
+        "created_at": now,
+        "updated_at": now,
+    }
+    rows = load_table("stage_report_table")
+    rows.append(row)
+    save_table("stage_report_table", rows)
+    return row
+
+
 def update_manifest_package(project_path, package_path=None):
     project_path = Path(project_path).expanduser().resolve()
     package_path = Path(package_path or DEFAULT_FLOW_PACKAGE).expanduser().resolve()
@@ -103,7 +126,17 @@ def create_project_from_template(project_path, template_path=None, package_path=
         "manifest_path": str(manifest_path),
         "config_updated": config_updated,
     }
-    return write_report("unity_project_reports", project_path.name, result)
+    result = write_report("unity_project_reports", project_path.name, result)
+    record_stage_report(
+        "unity",
+        "project_prepare",
+        "passed",
+        report_path_value=result.get("report_path", ""),
+        artifact_path=str(project_path),
+        summary="Unity project created from NexusLite template",
+        detail=result,
+    )
+    return result
 
 
 def link_flow_package(project_path, package_path=None):
@@ -117,7 +150,80 @@ def link_flow_package(project_path, package_path=None):
         "flow_package_path": str(Path(package_path or DEFAULT_FLOW_PACKAGE).expanduser().resolve()),
         "manifest_path": str(manifest_path),
     }
-    return write_report("unity_project_reports", f"{project_path.name}_package_link", result)
+    result = write_report("unity_project_reports", f"{project_path.name}_package_link", result)
+    record_stage_report(
+        "unity",
+        "project_prepare",
+        "passed",
+        report_path_value=result.get("report_path", ""),
+        artifact_path=str(manifest_path),
+        summary="Unity flow package linked",
+        detail=result,
+    )
+    return result
+
+
+def verify_unity_project(project_path=None, config_path=None):
+    config = load_unity_config(config_path)
+    project_path = Path(project_path or config.get("unity_project_path", "")).expanduser()
+    if not project_path.is_absolute():
+        project_path = ROOT / project_path
+    project_path = project_path.resolve()
+
+    package_path = Path(config.get("flow_package_path") or DEFAULT_FLOW_PACKAGE).expanduser()
+    if not package_path.is_absolute():
+        package_path = ROOT / package_path
+    package_path = package_path.resolve()
+
+    executable = Path(config.get("unity_executable", "")).expanduser()
+    manifest_path = project_path / "Packages" / "manifest.json"
+    required_dirs = [
+        project_path / "Assets" / "Game" / "Business",
+        project_path / "Assets" / "Game" / "UI",
+        project_path / "Assets" / "Game" / "Art",
+        project_path / "Assets" / "Game" / "Config",
+        project_path / "Assets" / "Game" / "Generated",
+    ]
+    errors = []
+    if not project_path.exists():
+        errors.append(f"project path missing: {project_path}")
+    if not executable.exists():
+        errors.append(f"unity executable missing: {executable}")
+    if not package_path.exists():
+        errors.append(f"flow package missing: {package_path}")
+    if not manifest_path.exists():
+        errors.append(f"manifest missing: {manifest_path}")
+    for required_dir in required_dirs:
+        if not required_dir.exists():
+            errors.append(f"required Unity directory missing: {required_dir}")
+
+    manifest_dependency = ""
+    if manifest_path.exists():
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        manifest_dependency = manifest.get("dependencies", {}).get("com.nexuslite.workflow", "")
+        if "com.nexuslite.workflow" not in manifest.get("dependencies", {}):
+            errors.append("manifest missing com.nexuslite.workflow dependency")
+
+    result = {
+        "ok": not errors,
+        "project_path": str(project_path),
+        "unity_executable": str(executable),
+        "flow_package_path": str(package_path),
+        "manifest_path": str(manifest_path),
+        "manifest_dependency": manifest_dependency,
+        "errors": errors,
+    }
+    result = write_report("unity_project_reports", f"{project_path.name}_verify", result)
+    record_stage_report(
+        "unity",
+        "project_prepare",
+        "passed" if result.get("ok") else "failed",
+        report_path_value=result.get("report_path", ""),
+        artifact_path=str(project_path),
+        summary="Unity project verification " + ("passed" if result.get("ok") else "failed"),
+        detail=result,
+    )
+    return result
 
 
 def resolve_source(pattern, module_id):
@@ -178,7 +284,9 @@ def sync_unity_module(module_id, config_path=None):
             "reason": "unity project path does not exist",
             "unity_project_path": str(project_path),
         }
-        return write_report("unity_sync_reports", module_id, result)
+        result = write_report("unity_sync_reports", module_id, result)
+        record_stage_report("unity", "module_integrate", "failed", result.get("report_path", ""), module_id, summary=result["reason"], detail=result)
+        return result
 
     copied = []
     skipped = []
@@ -199,7 +307,17 @@ def sync_unity_module(module_id, config_path=None):
         "copied_files": copied,
         "skipped": skipped,
     }
-    return write_report("unity_sync_reports", module_id, result)
+    result = write_report("unity_sync_reports", module_id, result)
+    record_stage_report(
+        "unity",
+        "module_integrate",
+        "passed",
+        report_path_value=result.get("report_path", ""),
+        module_id=module_id,
+        summary=f"Unity sync copied {len(copied)} files",
+        detail=result,
+    )
+    return result
 
 
 def unity_command(config, mode, log_path, execute_method=None):
@@ -215,7 +333,7 @@ def unity_command(config, mode, log_path, execute_method=None):
         str(log_path),
     ]
     method = execute_method or config.get("compile_check_method", "")
-    if mode == "compile" and method:
+    if method:
         command.extend(["-executeMethod", method])
     elif mode == "editmode":
         command.extend(["-runTests", "-testPlatform", "EditMode"])
@@ -236,7 +354,9 @@ def run_unity_check(module_id, mode="compile", config_path=None, execute_method=
             "reason": "unity project path does not exist",
             "unity_project_path": str(project_path),
         }
-        return write_report("unity_check_reports", f"{module_id}_{mode}", result)
+        result = write_report("unity_check_reports", f"{module_id}_{mode}", result)
+        record_stage_report("unity", "runtime_verify", "failed", result.get("report_path", ""), module_id, summary=result["reason"], detail=result)
+        return result
     if not executable.exists():
         result = {
             "ok": False,
@@ -245,7 +365,9 @@ def run_unity_check(module_id, mode="compile", config_path=None, execute_method=
             "reason": "unity executable does not exist",
             "unity_executable": str(executable),
         }
-        return write_report("unity_check_reports", f"{module_id}_{mode}", result)
+        result = write_report("unity_check_reports", f"{module_id}_{mode}", result)
+        record_stage_report("unity", "runtime_verify", "failed", result.get("report_path", ""), module_id, summary=result["reason"], detail=result)
+        return result
 
     log_path = ROOT / "tasks" / "unity_check_reports" / f"{module_id}_{mode}.log"
     log_path.parent.mkdir(parents=True, exist_ok=True)
@@ -261,4 +383,105 @@ def run_unity_check(module_id, mode="compile", config_path=None, execute_method=
         "stderr": completed.stderr,
         "log_path": _rel_workspace(log_path),
     }
-    return write_report("unity_check_reports", f"{module_id}_{mode}", result)
+    result = write_report("unity_check_reports", f"{module_id}_{mode}", result)
+    record_stage_report(
+        "unity",
+        "runtime_verify" if mode in {"compile", "editmode", "playmode", "qa"} else "module_integrate",
+        "passed" if result.get("ok") else "failed",
+        report_path_value=result.get("report_path", ""),
+        module_id=module_id,
+        summary=f"Unity {mode} returned {completed.returncode}",
+        detail={"mode": mode, "returncode": completed.returncode, "log_path": result.get("log_path", "")},
+    )
+    return result
+
+
+def build_prefabs(module_id, config_path=None):
+    return run_unity_check(
+        module_id,
+        mode="prefab_build",
+        config_path=config_path,
+        execute_method="NexusLite.Workflow.Editor.PrefabBuilder.NexusLitePrefabBuilder.BuildAll",
+    )
+
+
+def check_prefabs(module_id, config_path=None):
+    return run_unity_check(
+        module_id,
+        mode="prefab_check",
+        config_path=config_path,
+        execute_method="NexusLite.Workflow.Editor.PrefabChecker.NexusLitePrefabChecker.CheckAll",
+    )
+
+
+def run_unity_qa(module_id, config_path=None):
+    return run_unity_check(
+        module_id,
+        mode="qa",
+        config_path=config_path,
+        execute_method="NexusLite.Workflow.Editor.QA.NexusLiteQaRunner.RunAll",
+    )
+
+
+def _validate_json_value(value, expected_type):
+    if expected_type == "string":
+        return isinstance(value, str)
+    if expected_type == "number":
+        return isinstance(value, (int, float))
+    if expected_type == "boolean":
+        return isinstance(value, bool)
+    if expected_type == "array":
+        return isinstance(value, list)
+    if expected_type == "object":
+        return isinstance(value, dict)
+    return True
+
+
+def validate_spec_file(path, schema_name):
+    schema_path = ROOT / "schemas" / schema_name
+    schema = json.loads(schema_path.read_text(encoding="utf-8"))
+    data = json.loads(path.read_text(encoding="utf-8"))
+    errors = []
+    if schema.get("type") == "object" and not isinstance(data, dict):
+        errors.append(f"{path}: root must be object")
+        return errors
+    for field in schema.get("required", []):
+        if field not in data:
+            errors.append(f"{path}: missing required field {field}")
+    for field, expected_type in schema.get("properties", {}).items():
+        if field in data and not _validate_json_value(data[field], expected_type):
+            errors.append(f"{path}.{field}: expected {expected_type}")
+    return errors
+
+
+def validate_unity_specs(module_id):
+    ui_root = ROOT / "src" / "unity_client" / module_id / "UI"
+    qa_root = ROOT / "tasks" / "unity_test_specs" / module_id
+    errors = []
+    checked = []
+    if ui_root.exists():
+        for path in sorted(ui_root.rglob("*.ui.json")):
+            checked.append(str(path))
+            errors.extend(validate_spec_file(path, "unity_ui_spec.schema.json"))
+    if qa_root.exists():
+        for path in sorted(qa_root.rglob("*.ui_test.json")):
+            checked.append(str(path))
+            errors.extend(validate_spec_file(path, "unity_qa_spec.schema.json"))
+    result = {
+        "ok": not errors,
+        "module_id": module_id,
+        "checked_count": len(checked),
+        "checked_files": checked,
+        "errors": errors,
+    }
+    result = write_report("unity_spec_reports", module_id, result)
+    record_stage_report(
+        "unity",
+        "module_integrate",
+        "passed" if result.get("ok") else "failed",
+        report_path_value=result.get("report_path", ""),
+        module_id=module_id,
+        summary=f"Unity spec validation checked {len(checked)} files",
+        detail=result,
+    )
+    return result

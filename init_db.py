@@ -11,6 +11,11 @@ DIR_LIST = [
     "docs/template",
     "tasks",
     "tasks/slices",
+    "tasks/unity_test_specs",
+    "tasks/unity_project_reports",
+    "tasks/unity_sync_reports",
+    "tasks/unity_spec_reports",
+    "tasks/unity_check_reports",
     "skills",
     "art_standard",
     "src",
@@ -39,6 +44,7 @@ TABLE_LIST = [
     "tasks/bug_table.json",
     "tasks/follow_up_table.json",
     "tasks/compat_check_table.json",
+    "tasks/stage_report_table.json",
     "tasks/workflow_event_log.json",
 ]
 

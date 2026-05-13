@@ -29,7 +29,7 @@ format: stage_skill
 - `python3 tools/workflow_runner.py unity-test --module-id <module_id> --mode compile`
 - `python3 tools/workflow_runner.py unity-test --module-id <module_id> --mode editmode`
 - `python3 tools/workflow_runner.py unity-test --module-id <module_id> --mode playmode`
-- 后续扩展：`unity-qa`
+- `python3 tools/workflow_runner.py unity-qa --module-id <module_id>`
 
 允许单步：
 - `mode=compile`：只做编译检查。
@@ -40,4 +40,3 @@ format: stage_skill
 边界：
 - 不负责生成测试用例，测试用例由 QA Agent 产出。
 - 不修复失败代码，只提交失败报告和日志摘要。
-

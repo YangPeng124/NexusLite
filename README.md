@@ -54,8 +54,13 @@ python3 tools/workflow_runner.py archive --module-id account_register --version 
 # Unity 工程同步与检查
 python3 tools/workflow_runner.py unity-project-create --project-path /Users/camera/WorkSpace/MyUnityProject
 python3 tools/workflow_runner.py unity-flow-package-link --project-path /Users/camera/WorkSpace/MyUnityProject
+python3 tools/workflow_runner.py unity-project-verify
 python3 tools/workflow_runner.py unity-sync --module-id account_register
+python3 tools/workflow_runner.py unity-spec-validate --module-id account_register
+python3 tools/workflow_runner.py unity-prefab-build --module-id account_register
+python3 tools/workflow_runner.py unity-prefab-check --module-id account_register
 python3 tools/workflow_runner.py unity-test --module-id account_register --mode compile
+python3 tools/workflow_runner.py unity-qa --module-id account_register
 ```
 
 真实开发默认不允许假产物路径。仅做纯流程冒烟时，可以在 `agent-output-submit` 使用 `--allow-missing-output`，但这不应用于实际模块归档。
@@ -96,6 +101,7 @@ NEXUSLITE_IMAGE_MODEL=图片模型名称
 - `docs/draft`：草稿文档
 - `docs/final`：定稿文档
 - `tasks`：本地流程数据表，包含契约、Agent 输出、Bug、资产和兼容记录
+- `tasks/stage_report_table.json`：Unity、Build、Compat 等阶段报告索引
 - `tasks/slices`：权限切片结果
 - `schemas`：JSON 表结构约束
 - `tools`：流程执行器、切片器、权限读取器、表校验器

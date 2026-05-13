@@ -1,0 +1,9 @@
+{
+  "type": "object",
+  "required": ["module_id", "cases"],
+  "properties": {
+    "module_id": "string",
+    "prefab": "string",
+    "cases": "array"
+  }
+}

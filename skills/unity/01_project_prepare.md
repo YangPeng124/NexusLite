@@ -27,9 +27,9 @@ format: stage_skill
 可执行命令：
 - `python3 tools/workflow_runner.py unity-project-create --project-path <path>`
 - `python3 tools/workflow_runner.py unity-flow-package-link --project-path <path>`
+- `python3 tools/workflow_runner.py unity-project-verify`
 
 边界：
 - 不负责模块业务代码实现。
 - 不负责生成模块 prefab。
 - 不负责执行 QA 测试。
-

@@ -38,6 +38,10 @@ format: stage_dispatch_skill
 可用底层命令：
 - `python3 tools/workflow_runner.py unity-project-create --project-path <path>`
 - `python3 tools/workflow_runner.py unity-flow-package-link --project-path <path>`
+- `python3 tools/workflow_runner.py unity-project-verify`
 - `python3 tools/workflow_runner.py unity-sync --module-id <module_id>`
+- `python3 tools/workflow_runner.py unity-spec-validate --module-id <module_id>`
+- `python3 tools/workflow_runner.py unity-prefab-build --module-id <module_id>`
+- `python3 tools/workflow_runner.py unity-prefab-check --module-id <module_id>`
 - `python3 tools/workflow_runner.py unity-test --module-id <module_id> --mode <mode>`
-
+- `python3 tools/workflow_runner.py unity-qa --module-id <module_id>`

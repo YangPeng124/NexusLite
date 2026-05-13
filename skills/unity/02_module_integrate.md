@@ -20,14 +20,16 @@ format: stage_skill
 
 阶段目标：
 1. 将 NexusLite 模块产物同步到 Unity 工程。
-2. 生成或更新模块 UI prefab。
-3. 检查 prefab 可加载、基础结构完整。
-4. 输出同步和 prefab 报告。
+2. 校验 UI 描述和 QA 测试 spec。
+3. 生成或更新模块 UI prefab。
+4. 检查 prefab 可加载、基础结构完整。
+5. 输出同步、spec 和 prefab 报告。
 
 可执行命令：
 - `python3 tools/workflow_runner.py unity-sync --module-id <module_id>`
-- 后续扩展：`unity-prefab-build`
-- 后续扩展：`unity-prefab-check`
+- `python3 tools/workflow_runner.py unity-spec-validate --module-id <module_id>`
+- `python3 tools/workflow_runner.py unity-prefab-build --module-id <module_id>`
+- `python3 tools/workflow_runner.py unity-prefab-check --module-id <module_id>`
 
 允许单步：
 - `stage=sync`：只同步模块产物。
@@ -39,4 +41,3 @@ format: stage_skill
 - 不改写四合一文档。
 - 不直接修复客户端代码。
 - 不决定模块是否可以联调，只向调度中枢提交报告。
-

@@ -30,7 +30,17 @@ from tools.doc_slicer import slice_doc  # noqa: E402
 from tools.doc_validator import validate_doc  # noqa: E402
 from tools.slice_reader import read_slices, render_slices  # noqa: E402
 from tools.table_store import load_table, now_ts, save_table, upsert_row, validate_all_tables  # noqa: E402
-from tools.unity_adapter import create_project_from_template, link_flow_package, run_unity_check, sync_unity_module  # noqa: E402
+from tools.unity_adapter import (  # noqa: E402
+    build_prefabs,
+    check_prefabs,
+    create_project_from_template,
+    link_flow_package,
+    run_unity_check,
+    run_unity_qa,
+    sync_unity_module,
+    validate_unity_specs,
+    verify_unity_project,
+)
 
 
 REVIEW_AGENTS = {"client", "art", "qa", "server"}
@@ -53,6 +63,7 @@ RESET_TABLES = [
     "bug_table",
     "follow_up_table",
     "compat_check_table",
+    "stage_report_table",
     "workflow_event_log",
 ]
 FLOW_STATUS = {
@@ -932,6 +943,15 @@ def latest_compat(module_id):
     return sorted(rows, key=lambda row: row.get("created_at", 0))[-1]
 
 
+def latest_stage_reports(module_id, limit=8):
+    rows = [
+        row
+        for row in load_table("stage_report_table")
+        if row.get("module_id") in {module_id, ""}
+    ]
+    return sorted(rows, key=lambda row: row.get("created_at", 0), reverse=True)[:limit]
+
+
 def cmd_archive(args):
     row = require_module(args.module_id)
     require_status(row, {"compat_passed", "archived"}, "archive")
@@ -990,6 +1010,7 @@ def cmd_status(args):
         "assets": check_asset_with_dependency(args.module_id),
         "bugs": bug_summary(args.module_id),
         "compat": latest_compat(args.module_id),
+        "stage_reports": latest_stage_reports(args.module_id),
         "locks": locks,
     }
     print_json(result)
@@ -1018,6 +1039,45 @@ def cmd_unity_test(args):
         execute_method=args.execute_method,
     )
     event(args.module_id, "unity_check_finished", result)
+    print_json(result)
+    raise SystemExit(0 if result.get("ok") else 1)
+
+
+def cmd_unity_project_verify(args):
+    result = verify_unity_project(project_path=args.project_path, config_path=args.config)
+    event("unity_project", "unity_project_verified", result)
+    print_json(result)
+    raise SystemExit(0 if result.get("ok") else 1)
+
+
+def cmd_unity_prefab_build(args):
+    require_module(args.module_id)
+    result = build_prefabs(args.module_id, config_path=args.config)
+    event(args.module_id, "unity_prefab_build_finished", result)
+    print_json(result)
+    raise SystemExit(0 if result.get("ok") else 1)
+
+
+def cmd_unity_prefab_check(args):
+    require_module(args.module_id)
+    result = check_prefabs(args.module_id, config_path=args.config)
+    event(args.module_id, "unity_prefab_check_finished", result)
+    print_json(result)
+    raise SystemExit(0 if result.get("ok") else 1)
+
+
+def cmd_unity_spec_validate(args):
+    require_module(args.module_id)
+    result = validate_unity_specs(args.module_id)
+    event(args.module_id, "unity_spec_validate_finished", result)
+    print_json(result)
+    raise SystemExit(0 if result.get("ok") else 1)
+
+
+def cmd_unity_qa(args):
+    require_module(args.module_id)
+    result = run_unity_qa(args.module_id, config_path=args.config)
+    event(args.module_id, "unity_qa_finished", result)
     print_json(result)
     raise SystemExit(0 if result.get("ok") else 1)
 
@@ -1261,6 +1321,30 @@ def build_parser():
     unity_test.add_argument("--config", default="")
     unity_test.add_argument("--execute-method", default="")
     unity_test.set_defaults(func=cmd_unity_test)
+
+    unity_project_verify = sub.add_parser("unity-project-verify")
+    unity_project_verify.add_argument("--project-path", default="")
+    unity_project_verify.add_argument("--config", default="")
+    unity_project_verify.set_defaults(func=cmd_unity_project_verify)
+
+    unity_prefab_build = sub.add_parser("unity-prefab-build")
+    unity_prefab_build.add_argument("--module-id", required=True)
+    unity_prefab_build.add_argument("--config", default="")
+    unity_prefab_build.set_defaults(func=cmd_unity_prefab_build)
+
+    unity_prefab_check = sub.add_parser("unity-prefab-check")
+    unity_prefab_check.add_argument("--module-id", required=True)
+    unity_prefab_check.add_argument("--config", default="")
+    unity_prefab_check.set_defaults(func=cmd_unity_prefab_check)
+
+    unity_spec_validate = sub.add_parser("unity-spec-validate")
+    unity_spec_validate.add_argument("--module-id", required=True)
+    unity_spec_validate.set_defaults(func=cmd_unity_spec_validate)
+
+    unity_qa = sub.add_parser("unity-qa")
+    unity_qa.add_argument("--module-id", required=True)
+    unity_qa.add_argument("--config", default="")
+    unity_qa.set_defaults(func=cmd_unity_qa)
 
     unity_project_create = sub.add_parser("unity-project-create")
     unity_project_create.add_argument("--project-path", required=True)

@@ -54,6 +54,24 @@ python3 tools/workflow_runner.py archive --module-id account_register --version 
 
 真实开发默认不允许假产物路径。仅做纯流程冒烟时，可以在 `agent-output-submit` 使用 `--allow-missing-output`，但这不应用于实际模块归档。
 
+## 本地密钥配置
+
+需要调用外部模型能力时，使用本地 `.env` 保存密钥，不把真实密钥提交到仓库。
+
+```bash
+cp .env.example .env
+```
+
+然后在 `.env` 中填写：
+
+```text
+OPENAI_API_KEY=你的_key
+NEXUSLITE_IMAGE_PROVIDER=openai
+NEXUSLITE_IMAGE_MODEL=图片模型名称
+```
+
+`.env` 已加入 `.gitignore`，只提交 `.env.example` 模板。
+
 ## 硬门禁
 
 - 文档定稿禁止占位内容，`module_id` 必须匹配命令参数。

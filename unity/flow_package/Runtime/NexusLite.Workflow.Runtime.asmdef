@@ -1,7 +1,10 @@
 {
   "name": "NexusLite.Workflow.Runtime",
   "rootNamespace": "NexusLite.Workflow.Runtime",
-  "references": [],
+  "references": [
+    "Unity.TextMeshPro",
+    "UnityEngine.UI"
+  ],
   "includePlatforms": [],
   "excludePlatforms": [],
   "allowUnsafeCode": false,

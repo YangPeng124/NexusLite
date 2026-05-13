@@ -43,5 +43,6 @@ format: stage_dispatch_skill
 - `python3 tools/workflow_runner.py unity-spec-validate --module-id <module_id>`
 - `python3 tools/workflow_runner.py unity-prefab-build --module-id <module_id>`
 - `python3 tools/workflow_runner.py unity-prefab-check --module-id <module_id>`
+- `python3 tools/workflow_runner.py unity-bootstrap-build --module-id <module_id>`
 - `python3 tools/workflow_runner.py unity-test --module-id <module_id> --mode <mode>`
 - `python3 tools/workflow_runner.py unity-qa --module-id <module_id>`

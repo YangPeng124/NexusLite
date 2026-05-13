@@ -1,1 +1,15 @@
-[]
+[
+  {
+    "module_id": "unity_demo_panel",
+    "title": "Unity演示面板",
+    "current_status": "drafting",
+    "version": "v1",
+    "priority": "P2",
+    "draft_path": "docs/draft/unity_demo_panel.md",
+    "final_doc_path": "",
+    "slice_path": "",
+    "last_archived_version": "v0",
+    "created_at": 1778686185,
+    "updated_at": 1778686185
+  }
+]

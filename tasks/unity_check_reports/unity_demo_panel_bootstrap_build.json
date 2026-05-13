@@ -1,0 +1,22 @@
+{
+  "ok": true,
+  "module_id": "unity_demo_panel",
+  "mode": "bootstrap_build",
+  "returncode": 0,
+  "command": [
+    "/Applications/Unity/Hub/Editor/6000.4.6f1/Unity.app/Contents/MacOS/Unity",
+    "-batchmode",
+    "-quit",
+    "-projectPath",
+    "/Users/camera/WorkSpace/UnityProject",
+    "-logFile",
+    "/Users/camera/WorkSpace/NexusLite/tasks/unity_check_reports/unity_demo_panel_bootstrap_build.log",
+    "-executeMethod",
+    "NexusLite.Workflow.Editor.Bootstrap.NexusLiteBootstrapSceneBuilder.Build"
+  ],
+  "stdout": "",
+  "stderr": "",
+  "log_path": "tasks/unity_check_reports/unity_demo_panel_bootstrap_build.log",
+  "created_at": 1778687885,
+  "report_path": "tasks/unity_check_reports/unity_demo_panel_bootstrap_build.json"
+}

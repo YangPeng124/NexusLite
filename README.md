@@ -59,6 +59,7 @@ python3 tools/workflow_runner.py unity-sync --module-id account_register
 python3 tools/workflow_runner.py unity-spec-validate --module-id account_register
 python3 tools/workflow_runner.py unity-prefab-build --module-id account_register
 python3 tools/workflow_runner.py unity-prefab-check --module-id account_register
+python3 tools/workflow_runner.py unity-bootstrap-build --module-id account_register
 python3 tools/workflow_runner.py unity-test --module-id account_register --mode compile
 python3 tools/workflow_runner.py unity-qa --module-id account_register
 ```

@@ -414,6 +414,15 @@ def check_prefabs(module_id, config_path=None):
     )
 
 
+def build_bootstrap_scene(module_id, config_path=None):
+    return run_unity_check(
+        module_id,
+        mode="bootstrap_build",
+        config_path=config_path,
+        execute_method="NexusLite.Workflow.Editor.Bootstrap.NexusLiteBootstrapSceneBuilder.Build",
+    )
+
+
 def run_unity_qa(module_id, config_path=None):
     return run_unity_check(
         module_id,

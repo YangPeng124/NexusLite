@@ -23,5 +23,11 @@ namespace NexusLite.Workflow.Editor.WorkflowMenu
         {
             PrefabChecker.NexusLitePrefabChecker.CheckAll();
         }
+
+        [MenuItem("NexusLite/Scene/Build Bootstrap")]
+        public static void BuildBootstrapScene()
+        {
+            Bootstrap.NexusLiteBootstrapSceneBuilder.Build();
+        }
     }
 }

@@ -32,6 +32,7 @@ from tools.slice_reader import read_slices, render_slices  # noqa: E402
 from tools.table_store import load_table, now_ts, save_table, upsert_row, validate_all_tables  # noqa: E402
 from tools.unity_adapter import (  # noqa: E402
     build_prefabs,
+    build_bootstrap_scene,
     check_prefabs,
     create_project_from_template,
     link_flow_package,
@@ -1066,6 +1067,14 @@ def cmd_unity_prefab_check(args):
     raise SystemExit(0 if result.get("ok") else 1)
 
 
+def cmd_unity_bootstrap_build(args):
+    require_module(args.module_id)
+    result = build_bootstrap_scene(args.module_id, config_path=args.config)
+    event(args.module_id, "unity_bootstrap_build_finished", result)
+    print_json(result)
+    raise SystemExit(0 if result.get("ok") else 1)
+
+
 def cmd_unity_spec_validate(args):
     require_module(args.module_id)
     result = validate_unity_specs(args.module_id)
@@ -1336,6 +1345,11 @@ def build_parser():
     unity_prefab_check.add_argument("--module-id", required=True)
     unity_prefab_check.add_argument("--config", default="")
     unity_prefab_check.set_defaults(func=cmd_unity_prefab_check)
+
+    unity_bootstrap_build = sub.add_parser("unity-bootstrap-build")
+    unity_bootstrap_build.add_argument("--module-id", required=True)
+    unity_bootstrap_build.add_argument("--config", default="")
+    unity_bootstrap_build.set_defaults(func=cmd_unity_bootstrap_build)
 
     unity_spec_validate = sub.add_parser("unity-spec-validate")
     unity_spec_validate.add_argument("--module-id", required=True)

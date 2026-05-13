@@ -1,0 +1,12 @@
+{
+  "ok": true,
+  "module_id": "unity_demo_panel",
+  "checked_count": 2,
+  "checked_files": [
+    "/Users/camera/WorkSpace/NexusLite/src/unity_client/unity_demo_panel/UI/demo_panel.ui.json",
+    "/Users/camera/WorkSpace/NexusLite/tasks/unity_test_specs/unity_demo_panel/demo_panel.ui_test.json"
+  ],
+  "errors": [],
+  "created_at": 1778687796,
+  "report_path": "tasks/unity_spec_reports/unity_demo_panel.json"
+}

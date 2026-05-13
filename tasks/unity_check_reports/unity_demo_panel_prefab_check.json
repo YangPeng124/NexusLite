@@ -1,0 +1,22 @@
+{
+  "ok": true,
+  "module_id": "unity_demo_panel",
+  "mode": "prefab_check",
+  "returncode": 0,
+  "command": [
+    "/Applications/Unity/Hub/Editor/6000.4.6f1/Unity.app/Contents/MacOS/Unity",
+    "-batchmode",
+    "-quit",
+    "-projectPath",
+    "/Users/camera/WorkSpace/UnityProject",
+    "-logFile",
+    "/Users/camera/WorkSpace/NexusLite/tasks/unity_check_reports/unity_demo_panel_prefab_check.log",
+    "-executeMethod",
+    "NexusLite.Workflow.Editor.PrefabChecker.NexusLitePrefabChecker.CheckAll"
+  ],
+  "stdout": "",
+  "stderr": "",
+  "log_path": "tasks/unity_check_reports/unity_demo_panel_prefab_check.log",
+  "created_at": 1778687435,
+  "report_path": "tasks/unity_check_reports/unity_demo_panel_prefab_check.json"
+}

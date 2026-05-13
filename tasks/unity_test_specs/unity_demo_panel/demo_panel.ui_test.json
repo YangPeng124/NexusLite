@@ -1,0 +1,16 @@
+{
+  "module_id": "unity_demo_panel",
+  "prefab": "Assets/Game/UI/unity_demo_panel/DemoPanel.prefab",
+  "cases": [
+    {
+      "case_id": "demo_panel_smoke",
+      "steps": [
+        { "action": "set_text", "target": "Root/NameInput", "value": "player_one" },
+        { "action": "click", "target": "Root/StartButton", "mode": "invoke" }
+      ],
+      "expect": [
+        { "type": "node_exists", "target": "Root/StatusText" }
+      ]
+    }
+  ]
+}

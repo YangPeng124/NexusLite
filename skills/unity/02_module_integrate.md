@@ -23,13 +23,15 @@ format: stage_skill
 2. 校验 UI 描述和 QA 测试 spec。
 3. 生成或更新模块 UI prefab。
 4. 检查 prefab 可加载、基础结构完整。
-5. 输出同步、spec 和 prefab 报告。
+5. 生成 Bootstrap 场景用于打开查看面板。
+6. 输出同步、spec、prefab 和场景报告。
 
 可执行命令：
 - `python3 tools/workflow_runner.py unity-sync --module-id <module_id>`
 - `python3 tools/workflow_runner.py unity-spec-validate --module-id <module_id>`
 - `python3 tools/workflow_runner.py unity-prefab-build --module-id <module_id>`
 - `python3 tools/workflow_runner.py unity-prefab-check --module-id <module_id>`
+- `python3 tools/workflow_runner.py unity-bootstrap-build --module-id <module_id>`
 
 允许单步：
 - `stage=sync`：只同步模块产物。

@@ -1,0 +1,11 @@
+{
+  "ok": true,
+  "project_path": "/Users/camera/WorkSpace/UnityProject",
+  "unity_executable": "/Applications/Unity/Hub/Editor/6000.4.6f1/Unity.app/Contents/MacOS/Unity",
+  "flow_package_path": "/Users/camera/WorkSpace/NexusLite/unity/flow_package",
+  "manifest_path": "/Users/camera/WorkSpace/UnityProject/Packages/manifest.json",
+  "manifest_dependency": "file:/Users/camera/WorkSpace/NexusLite/unity/flow_package",
+  "errors": [],
+  "created_at": 1778686241,
+  "report_path": "tasks/unity_project_reports/UnityProject_verify.json"
+}

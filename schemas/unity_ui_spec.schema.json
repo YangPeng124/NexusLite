@@ -6,6 +6,7 @@
     "prefab_name": "string",
     "target_path": "string",
     "binder": "string",
+    "auto_demo_controller": "boolean",
     "canvas": "object",
     "nodes": "array",
     "bindings": "array"

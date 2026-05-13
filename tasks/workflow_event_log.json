@@ -1,1 +1,611 @@
-[]
+[
+  {
+    "event_id": "72e1ad5a",
+    "module_id": "unity_demo_panel",
+    "event_type": "module_created",
+    "detail": {
+      "title": "Unity演示面板",
+      "draft_path": "docs/draft/unity_demo_panel.md"
+    },
+    "time": 1778686185
+  },
+  {
+    "event_id": "7ee0c3e6",
+    "module_id": "unity_demo_panel",
+    "event_type": "unity_spec_validate_finished",
+    "detail": {
+      "ok": true,
+      "module_id": "unity_demo_panel",
+      "checked_count": 2,
+      "checked_files": [
+        "/Users/camera/WorkSpace/NexusLite/src/unity_client/unity_demo_panel/UI/demo_panel.ui.json",
+        "/Users/camera/WorkSpace/NexusLite/tasks/unity_test_specs/unity_demo_panel/demo_panel.ui_test.json"
+      ],
+      "errors": [],
+      "created_at": 1778686219,
+      "report_path": "tasks/unity_spec_reports/unity_demo_panel.json"
+    },
+    "time": 1778686219
+  },
+  {
+    "event_id": "9ca769ad",
+    "module_id": "unity_project",
+    "event_type": "unity_project_created",
+    "detail": {
+      "ok": true,
+      "project_path": "/Users/camera/WorkSpace/UnityProject",
+      "template_path": "/Users/camera/WorkSpace/NexusLite/unity/template_project",
+      "flow_package_path": "/Users/camera/WorkSpace/NexusLite/unity/flow_package",
+      "manifest_path": "/Users/camera/WorkSpace/UnityProject/Packages/manifest.json",
+      "config_updated": true,
+      "created_at": 1778686233,
+      "report_path": "tasks/unity_project_reports/UnityProject.json"
+    },
+    "time": 1778686233
+  },
+  {
+    "event_id": "a909d585",
+    "module_id": "unity_project",
+    "event_type": "unity_project_verified",
+    "detail": {
+      "ok": true,
+      "project_path": "/Users/camera/WorkSpace/UnityProject",
+      "unity_executable": "/Applications/Unity/Hub/Editor/6000.4.6f1/Unity.app/Contents/MacOS/Unity",
+      "flow_package_path": "/Users/camera/WorkSpace/NexusLite/unity/flow_package",
+      "manifest_path": "/Users/camera/WorkSpace/UnityProject/Packages/manifest.json",
+      "manifest_dependency": "file:/Users/camera/WorkSpace/NexusLite/unity/flow_package",
+      "errors": [],
+      "created_at": 1778686241,
+      "report_path": "tasks/unity_project_reports/UnityProject_verify.json"
+    },
+    "time": 1778686241
+  },
+  {
+    "event_id": "dbade0f1",
+    "module_id": "unity_demo_panel",
+    "event_type": "unity_sync_finished",
+    "detail": {
+      "ok": true,
+      "module_id": "unity_demo_panel",
+      "unity_project_path": "/Users/camera/WorkSpace/UnityProject",
+      "copied_count": 2,
+      "copied_files": [
+        "/Users/camera/WorkSpace/UnityProject/Assets/Game/UI/unity_demo_panel/demo_panel.ui.json",
+        "/Users/camera/WorkSpace/UnityProject/Assets/Game/Tests/unity_demo_panel/demo_panel.ui_test.json"
+      ],
+      "skipped": [
+        {
+          "source": "/Users/camera/WorkSpace/NexusLite/src/unity_client/unity_demo_panel/Business",
+          "reason": "missing"
+        },
+        {
+          "source": "/Users/camera/WorkSpace/NexusLite/src/unity_client/unity_demo_panel/Scripts",
+          "reason": "missing"
+        },
+        {
+          "source": "/Users/camera/WorkSpace/NexusLite/src/unity_client/unity_demo_panel/Generated/Proto",
+          "reason": "missing"
+        },
+        {
+          "source": "/Users/camera/WorkSpace/NexusLite/src/unity_client/unity_demo_panel/Config",
+          "reason": "missing"
+        },
+        {
+          "source": "/Users/camera/WorkSpace/NexusLite/assets/unity_demo_panel",
+          "reason": "missing"
+        },
+        {
+          "source": "/Users/camera/WorkSpace/NexusLite/proto/generated/csharp/unity_demo_panel",
+          "reason": "missing"
+        }
+      ],
+      "created_at": 1778686603,
+      "report_path": "tasks/unity_sync_reports/unity_demo_panel.json"
+    },
+    "time": 1778686603
+  },
+  {
+    "event_id": "d2646420",
+    "module_id": "unity_demo_panel",
+    "event_type": "unity_prefab_build_finished",
+    "detail": {
+      "ok": true,
+      "module_id": "unity_demo_panel",
+      "mode": "prefab_build",
+      "returncode": 0,
+      "command": [
+        "/Applications/Unity/Hub/Editor/6000.4.6f1/Unity.app/Contents/MacOS/Unity",
+        "-batchmode",
+        "-quit",
+        "-projectPath",
+        "/Users/camera/WorkSpace/UnityProject",
+        "-logFile",
+        "/Users/camera/WorkSpace/NexusLite/tasks/unity_check_reports/unity_demo_panel_prefab_build.log",
+        "-executeMethod",
+        "NexusLite.Workflow.Editor.PrefabBuilder.NexusLitePrefabBuilder.BuildAll"
+      ],
+      "stdout": "",
+      "stderr": "",
+      "log_path": "tasks/unity_check_reports/unity_demo_panel_prefab_build.log",
+      "created_at": 1778686627,
+      "report_path": "tasks/unity_check_reports/unity_demo_panel_prefab_build.json"
+    },
+    "time": 1778686627
+  },
+  {
+    "event_id": "b8219c29",
+    "module_id": "unity_demo_panel",
+    "event_type": "unity_prefab_check_finished",
+    "detail": {
+      "ok": true,
+      "module_id": "unity_demo_panel",
+      "mode": "prefab_check",
+      "returncode": 0,
+      "command": [
+        "/Applications/Unity/Hub/Editor/6000.4.6f1/Unity.app/Contents/MacOS/Unity",
+        "-batchmode",
+        "-quit",
+        "-projectPath",
+        "/Users/camera/WorkSpace/UnityProject",
+        "-logFile",
+        "/Users/camera/WorkSpace/NexusLite/tasks/unity_check_reports/unity_demo_panel_prefab_check.log",
+        "-executeMethod",
+        "NexusLite.Workflow.Editor.PrefabChecker.NexusLitePrefabChecker.CheckAll"
+      ],
+      "stdout": "",
+      "stderr": "",
+      "log_path": "tasks/unity_check_reports/unity_demo_panel_prefab_check.log",
+      "created_at": 1778686694,
+      "report_path": "tasks/unity_check_reports/unity_demo_panel_prefab_check.json"
+    },
+    "time": 1778686694
+  },
+  {
+    "event_id": "61d16ebc",
+    "module_id": "unity_demo_panel",
+    "event_type": "unity_bootstrap_build_finished",
+    "detail": {
+      "ok": true,
+      "module_id": "unity_demo_panel",
+      "mode": "bootstrap_build",
+      "returncode": 0,
+      "command": [
+        "/Applications/Unity/Hub/Editor/6000.4.6f1/Unity.app/Contents/MacOS/Unity",
+        "-batchmode",
+        "-quit",
+        "-projectPath",
+        "/Users/camera/WorkSpace/UnityProject",
+        "-logFile",
+        "/Users/camera/WorkSpace/NexusLite/tasks/unity_check_reports/unity_demo_panel_bootstrap_build.log",
+        "-executeMethod",
+        "NexusLite.Workflow.Editor.Bootstrap.NexusLiteBootstrapSceneBuilder.Build"
+      ],
+      "stdout": "",
+      "stderr": "",
+      "log_path": "tasks/unity_check_reports/unity_demo_panel_bootstrap_build.log",
+      "created_at": 1778686716,
+      "report_path": "tasks/unity_check_reports/unity_demo_panel_bootstrap_build.json"
+    },
+    "time": 1778686716
+  },
+  {
+    "event_id": "6af268bc",
+    "module_id": "unity_demo_panel",
+    "event_type": "unity_check_finished",
+    "detail": {
+      "ok": true,
+      "module_id": "unity_demo_panel",
+      "mode": "compile",
+      "returncode": 0,
+      "command": [
+        "/Applications/Unity/Hub/Editor/6000.4.6f1/Unity.app/Contents/MacOS/Unity",
+        "-batchmode",
+        "-quit",
+        "-projectPath",
+        "/Users/camera/WorkSpace/UnityProject",
+        "-logFile",
+        "/Users/camera/WorkSpace/NexusLite/tasks/unity_check_reports/unity_demo_panel_compile.log"
+      ],
+      "stdout": "",
+      "stderr": "",
+      "log_path": "tasks/unity_check_reports/unity_demo_panel_compile.log",
+      "created_at": 1778686737,
+      "report_path": "tasks/unity_check_reports/unity_demo_panel_compile.json"
+    },
+    "time": 1778686737
+  },
+  {
+    "event_id": "4cca9978",
+    "module_id": "unity_demo_panel",
+    "event_type": "unity_qa_finished",
+    "detail": {
+      "ok": true,
+      "module_id": "unity_demo_panel",
+      "mode": "qa",
+      "returncode": 0,
+      "command": [
+        "/Applications/Unity/Hub/Editor/6000.4.6f1/Unity.app/Contents/MacOS/Unity",
+        "-batchmode",
+        "-quit",
+        "-projectPath",
+        "/Users/camera/WorkSpace/UnityProject",
+        "-logFile",
+        "/Users/camera/WorkSpace/NexusLite/tasks/unity_check_reports/unity_demo_panel_qa.log",
+        "-executeMethod",
+        "NexusLite.Workflow.Editor.QA.NexusLiteQaRunner.RunAll"
+      ],
+      "stdout": "",
+      "stderr": "",
+      "log_path": "tasks/unity_check_reports/unity_demo_panel_qa.log",
+      "created_at": 1778686755,
+      "report_path": "tasks/unity_check_reports/unity_demo_panel_qa.json"
+    },
+    "time": 1778686755
+  },
+  {
+    "event_id": "c4e9c0ce",
+    "module_id": "unity_demo_panel",
+    "event_type": "unity_prefab_build_finished",
+    "detail": {
+      "ok": false,
+      "module_id": "unity_demo_panel",
+      "mode": "prefab_build",
+      "returncode": 1,
+      "command": [
+        "/Applications/Unity/Hub/Editor/6000.4.6f1/Unity.app/Contents/MacOS/Unity",
+        "-batchmode",
+        "-quit",
+        "-projectPath",
+        "/Users/camera/WorkSpace/UnityProject",
+        "-logFile",
+        "/Users/camera/WorkSpace/NexusLite/tasks/unity_check_reports/unity_demo_panel_prefab_build.log",
+        "-executeMethod",
+        "NexusLite.Workflow.Editor.PrefabBuilder.NexusLitePrefabBuilder.BuildAll"
+      ],
+      "stdout": "\nAborting batchmode due to failure:\nScripts have compiler errors.\n\n",
+      "stderr": "",
+      "log_path": "tasks/unity_check_reports/unity_demo_panel_prefab_build.log",
+      "created_at": 1778686928,
+      "report_path": "tasks/unity_check_reports/unity_demo_panel_prefab_build.json"
+    },
+    "time": 1778686928
+  },
+  {
+    "event_id": "4c3b8934",
+    "module_id": "unity_demo_panel",
+    "event_type": "unity_prefab_build_finished",
+    "detail": {
+      "ok": true,
+      "module_id": "unity_demo_panel",
+      "mode": "prefab_build",
+      "returncode": 0,
+      "command": [
+        "/Applications/Unity/Hub/Editor/6000.4.6f1/Unity.app/Contents/MacOS/Unity",
+        "-batchmode",
+        "-quit",
+        "-projectPath",
+        "/Users/camera/WorkSpace/UnityProject",
+        "-logFile",
+        "/Users/camera/WorkSpace/NexusLite/tasks/unity_check_reports/unity_demo_panel_prefab_build.log",
+        "-executeMethod",
+        "NexusLite.Workflow.Editor.PrefabBuilder.NexusLitePrefabBuilder.BuildAll"
+      ],
+      "stdout": "",
+      "stderr": "",
+      "log_path": "tasks/unity_check_reports/unity_demo_panel_prefab_build.log",
+      "created_at": 1778686979,
+      "report_path": "tasks/unity_check_reports/unity_demo_panel_prefab_build.json"
+    },
+    "time": 1778686979
+  },
+  {
+    "event_id": "b1780441",
+    "module_id": "unity_demo_panel",
+    "event_type": "unity_prefab_check_finished",
+    "detail": {
+      "ok": true,
+      "module_id": "unity_demo_panel",
+      "mode": "prefab_check",
+      "returncode": 0,
+      "command": [
+        "/Applications/Unity/Hub/Editor/6000.4.6f1/Unity.app/Contents/MacOS/Unity",
+        "-batchmode",
+        "-quit",
+        "-projectPath",
+        "/Users/camera/WorkSpace/UnityProject",
+        "-logFile",
+        "/Users/camera/WorkSpace/NexusLite/tasks/unity_check_reports/unity_demo_panel_prefab_check.log",
+        "-executeMethod",
+        "NexusLite.Workflow.Editor.PrefabChecker.NexusLitePrefabChecker.CheckAll"
+      ],
+      "stdout": "",
+      "stderr": "",
+      "log_path": "tasks/unity_check_reports/unity_demo_panel_prefab_check.log",
+      "created_at": 1778687435,
+      "report_path": "tasks/unity_check_reports/unity_demo_panel_prefab_check.json"
+    },
+    "time": 1778687435
+  },
+  {
+    "event_id": "7dc2fc43",
+    "module_id": "unity_demo_panel",
+    "event_type": "unity_bootstrap_build_finished",
+    "detail": {
+      "ok": true,
+      "module_id": "unity_demo_panel",
+      "mode": "bootstrap_build",
+      "returncode": 0,
+      "command": [
+        "/Applications/Unity/Hub/Editor/6000.4.6f1/Unity.app/Contents/MacOS/Unity",
+        "-batchmode",
+        "-quit",
+        "-projectPath",
+        "/Users/camera/WorkSpace/UnityProject",
+        "-logFile",
+        "/Users/camera/WorkSpace/NexusLite/tasks/unity_check_reports/unity_demo_panel_bootstrap_build.log",
+        "-executeMethod",
+        "NexusLite.Workflow.Editor.Bootstrap.NexusLiteBootstrapSceneBuilder.Build"
+      ],
+      "stdout": "",
+      "stderr": "",
+      "log_path": "tasks/unity_check_reports/unity_demo_panel_bootstrap_build.log",
+      "created_at": 1778687591,
+      "report_path": "tasks/unity_check_reports/unity_demo_panel_bootstrap_build.json"
+    },
+    "time": 1778687591
+  },
+  {
+    "event_id": "ad9ea5ee",
+    "module_id": "unity_demo_panel",
+    "event_type": "unity_check_finished",
+    "detail": {
+      "ok": true,
+      "module_id": "unity_demo_panel",
+      "mode": "compile",
+      "returncode": 0,
+      "command": [
+        "/Applications/Unity/Hub/Editor/6000.4.6f1/Unity.app/Contents/MacOS/Unity",
+        "-batchmode",
+        "-quit",
+        "-projectPath",
+        "/Users/camera/WorkSpace/UnityProject",
+        "-logFile",
+        "/Users/camera/WorkSpace/NexusLite/tasks/unity_check_reports/unity_demo_panel_compile.log"
+      ],
+      "stdout": "",
+      "stderr": "",
+      "log_path": "tasks/unity_check_reports/unity_demo_panel_compile.log",
+      "created_at": 1778687610,
+      "report_path": "tasks/unity_check_reports/unity_demo_panel_compile.json"
+    },
+    "time": 1778687610
+  },
+  {
+    "event_id": "ba64ec39",
+    "module_id": "unity_demo_panel",
+    "event_type": "unity_qa_finished",
+    "detail": {
+      "ok": true,
+      "module_id": "unity_demo_panel",
+      "mode": "qa",
+      "returncode": 0,
+      "command": [
+        "/Applications/Unity/Hub/Editor/6000.4.6f1/Unity.app/Contents/MacOS/Unity",
+        "-batchmode",
+        "-quit",
+        "-projectPath",
+        "/Users/camera/WorkSpace/UnityProject",
+        "-logFile",
+        "/Users/camera/WorkSpace/NexusLite/tasks/unity_check_reports/unity_demo_panel_qa.log",
+        "-executeMethod",
+        "NexusLite.Workflow.Editor.QA.NexusLiteQaRunner.RunAll"
+      ],
+      "stdout": "",
+      "stderr": "",
+      "log_path": "tasks/unity_check_reports/unity_demo_panel_qa.log",
+      "created_at": 1778687722,
+      "report_path": "tasks/unity_check_reports/unity_demo_panel_qa.json"
+    },
+    "time": 1778687722
+  },
+  {
+    "event_id": "235ddf6d",
+    "module_id": "unity_demo_panel",
+    "event_type": "unity_spec_validate_finished",
+    "detail": {
+      "ok": true,
+      "module_id": "unity_demo_panel",
+      "checked_count": 2,
+      "checked_files": [
+        "/Users/camera/WorkSpace/NexusLite/src/unity_client/unity_demo_panel/UI/demo_panel.ui.json",
+        "/Users/camera/WorkSpace/NexusLite/tasks/unity_test_specs/unity_demo_panel/demo_panel.ui_test.json"
+      ],
+      "errors": [],
+      "created_at": 1778687796,
+      "report_path": "tasks/unity_spec_reports/unity_demo_panel.json"
+    },
+    "time": 1778687796
+  },
+  {
+    "event_id": "f55f197a",
+    "module_id": "unity_demo_panel",
+    "event_type": "unity_sync_finished",
+    "detail": {
+      "ok": true,
+      "module_id": "unity_demo_panel",
+      "unity_project_path": "/Users/camera/WorkSpace/UnityProject",
+      "copied_count": 2,
+      "copied_files": [
+        "/Users/camera/WorkSpace/UnityProject/Assets/Game/UI/unity_demo_panel/demo_panel.ui.json",
+        "/Users/camera/WorkSpace/UnityProject/Assets/Game/Tests/unity_demo_panel/demo_panel.ui_test.json"
+      ],
+      "skipped": [
+        {
+          "source": "/Users/camera/WorkSpace/NexusLite/src/unity_client/unity_demo_panel/Business",
+          "reason": "missing"
+        },
+        {
+          "source": "/Users/camera/WorkSpace/NexusLite/src/unity_client/unity_demo_panel/Scripts",
+          "reason": "missing"
+        },
+        {
+          "source": "/Users/camera/WorkSpace/NexusLite/src/unity_client/unity_demo_panel/Generated/Proto",
+          "reason": "missing"
+        },
+        {
+          "source": "/Users/camera/WorkSpace/NexusLite/src/unity_client/unity_demo_panel/Config",
+          "reason": "missing"
+        },
+        {
+          "source": "/Users/camera/WorkSpace/NexusLite/assets/unity_demo_panel",
+          "reason": "missing"
+        },
+        {
+          "source": "/Users/camera/WorkSpace/NexusLite/proto/generated/csharp/unity_demo_panel",
+          "reason": "missing"
+        }
+      ],
+      "created_at": 1778687807,
+      "report_path": "tasks/unity_sync_reports/unity_demo_panel.json"
+    },
+    "time": 1778687807
+  },
+  {
+    "event_id": "91927065",
+    "module_id": "unity_demo_panel",
+    "event_type": "unity_prefab_build_finished",
+    "detail": {
+      "ok": false,
+      "module_id": "unity_demo_panel",
+      "mode": "prefab_build",
+      "returncode": 1,
+      "command": [
+        "/Applications/Unity/Hub/Editor/6000.4.6f1/Unity.app/Contents/MacOS/Unity",
+        "-batchmode",
+        "-quit",
+        "-projectPath",
+        "/Users/camera/WorkSpace/UnityProject",
+        "-logFile",
+        "/Users/camera/WorkSpace/NexusLite/tasks/unity_check_reports/unity_demo_panel_prefab_build.log",
+        "-executeMethod",
+        "NexusLite.Workflow.Editor.PrefabBuilder.NexusLitePrefabBuilder.BuildAll"
+      ],
+      "stdout": "\nAborting batchmode due to failure:\nScripts have compiler errors.\n\n",
+      "stderr": "",
+      "log_path": "tasks/unity_check_reports/unity_demo_panel_prefab_build.log",
+      "created_at": 1778687826,
+      "report_path": "tasks/unity_check_reports/unity_demo_panel_prefab_build.json"
+    },
+    "time": 1778687826
+  },
+  {
+    "event_id": "7bb28eb2",
+    "module_id": "unity_demo_panel",
+    "event_type": "unity_prefab_build_finished",
+    "detail": {
+      "ok": true,
+      "module_id": "unity_demo_panel",
+      "mode": "prefab_build",
+      "returncode": 0,
+      "command": [
+        "/Applications/Unity/Hub/Editor/6000.4.6f1/Unity.app/Contents/MacOS/Unity",
+        "-batchmode",
+        "-quit",
+        "-projectPath",
+        "/Users/camera/WorkSpace/UnityProject",
+        "-logFile",
+        "/Users/camera/WorkSpace/NexusLite/tasks/unity_check_reports/unity_demo_panel_prefab_build.log",
+        "-executeMethod",
+        "NexusLite.Workflow.Editor.PrefabBuilder.NexusLitePrefabBuilder.BuildAll"
+      ],
+      "stdout": "",
+      "stderr": "",
+      "log_path": "tasks/unity_check_reports/unity_demo_panel_prefab_build.log",
+      "created_at": 1778687869,
+      "report_path": "tasks/unity_check_reports/unity_demo_panel_prefab_build.json"
+    },
+    "time": 1778687869
+  },
+  {
+    "event_id": "0426188a",
+    "module_id": "unity_demo_panel",
+    "event_type": "unity_bootstrap_build_finished",
+    "detail": {
+      "ok": true,
+      "module_id": "unity_demo_panel",
+      "mode": "bootstrap_build",
+      "returncode": 0,
+      "command": [
+        "/Applications/Unity/Hub/Editor/6000.4.6f1/Unity.app/Contents/MacOS/Unity",
+        "-batchmode",
+        "-quit",
+        "-projectPath",
+        "/Users/camera/WorkSpace/UnityProject",
+        "-logFile",
+        "/Users/camera/WorkSpace/NexusLite/tasks/unity_check_reports/unity_demo_panel_bootstrap_build.log",
+        "-executeMethod",
+        "NexusLite.Workflow.Editor.Bootstrap.NexusLiteBootstrapSceneBuilder.Build"
+      ],
+      "stdout": "",
+      "stderr": "",
+      "log_path": "tasks/unity_check_reports/unity_demo_panel_bootstrap_build.log",
+      "created_at": 1778687885,
+      "report_path": "tasks/unity_check_reports/unity_demo_panel_bootstrap_build.json"
+    },
+    "time": 1778687885
+  },
+  {
+    "event_id": "d7844a51",
+    "module_id": "unity_demo_panel",
+    "event_type": "unity_check_finished",
+    "detail": {
+      "ok": true,
+      "module_id": "unity_demo_panel",
+      "mode": "compile",
+      "returncode": 0,
+      "command": [
+        "/Applications/Unity/Hub/Editor/6000.4.6f1/Unity.app/Contents/MacOS/Unity",
+        "-batchmode",
+        "-quit",
+        "-projectPath",
+        "/Users/camera/WorkSpace/UnityProject",
+        "-logFile",
+        "/Users/camera/WorkSpace/NexusLite/tasks/unity_check_reports/unity_demo_panel_compile.log"
+      ],
+      "stdout": "",
+      "stderr": "",
+      "log_path": "tasks/unity_check_reports/unity_demo_panel_compile.log",
+      "created_at": 1778687912,
+      "report_path": "tasks/unity_check_reports/unity_demo_panel_compile.json"
+    },
+    "time": 1778687912
+  },
+  {
+    "event_id": "d50aa5cf",
+    "module_id": "unity_demo_panel",
+    "event_type": "unity_qa_finished",
+    "detail": {
+      "ok": true,
+      "module_id": "unity_demo_panel",
+      "mode": "qa",
+      "returncode": 0,
+      "command": [
+        "/Applications/Unity/Hub/Editor/6000.4.6f1/Unity.app/Contents/MacOS/Unity",
+        "-batchmode",
+        "-quit",
+        "-projectPath",
+        "/Users/camera/WorkSpace/UnityProject",
+        "-logFile",
+        "/Users/camera/WorkSpace/NexusLite/tasks/unity_check_reports/unity_demo_panel_qa.log",
+        "-executeMethod",
+        "NexusLite.Workflow.Editor.QA.NexusLiteQaRunner.RunAll"
+      ],
+      "stdout": "",
+      "stderr": "",
+      "log_path": "tasks/unity_check_reports/unity_demo_panel_qa.log",
+      "created_at": 1778687952,
+      "report_path": "tasks/unity_check_reports/unity_demo_panel_qa.json"
+    },
+    "time": 1778687952
+  }
+]

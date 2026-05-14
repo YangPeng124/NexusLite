@@ -5,7 +5,17 @@
     "properties": {
       "project_id": "string",
       "name": "string",
+      "type": "string",
       "status": "string",
+      "project_path": "string",
+      "template_path": "string",
+      "flow_package_path": "string",
+      "manifest_path": "string",
+      "initialized": "boolean",
+      "manifest_linked": "boolean",
+      "verified": "boolean",
+      "last_ensure_report_path": "string",
+      "errors": "array",
       "created_at": "number",
       "updated_at": "number"
     }

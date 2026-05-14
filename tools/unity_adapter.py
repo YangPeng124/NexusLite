@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_CONFIG = ROOT / "config" / "unity_project.json"
 DEFAULT_TEMPLATE = ROOT / "unity" / "template_project"
 DEFAULT_FLOW_PACKAGE = ROOT / "unity" / "flow_package"
+UNITY_PROJECT_RECORD_ID = "default_unity_project"
 
 
 def _rel_workspace(path):
@@ -34,11 +35,97 @@ def save_unity_config(config, config_path=None):
     path.write_text(json.dumps(config, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
-def unity_project_path(config):
-    project_path = Path(config.get("unity_project_path", "")).expanduser()
+def project_path_from_name(project_name):
+    if not project_name:
+        return None
+    if any(sep in project_name for sep in ("/", "\\")) or project_name in {".", ".."}:
+        raise SystemExit(f"invalid Unity project name: {project_name}")
+    return (ROOT.parent / project_name).resolve()
+
+
+def get_unity_project_record():
+    for row in load_table("project_table"):
+        if row.get("project_id") == UNITY_PROJECT_RECORD_ID:
+            return row
+    return None
+
+
+def upsert_unity_project_record(row):
+    rows = load_table("project_table")
+    now = now_ts()
+    row.setdefault("project_id", UNITY_PROJECT_RECORD_ID)
+    row.setdefault("name", "unity_project")
+    row.setdefault("type", "unity")
+    row.setdefault("created_at", now)
+    row["updated_at"] = now
+    replaced = False
+    for idx, current in enumerate(rows):
+        if current.get("project_id") == row["project_id"]:
+            merged = dict(current)
+            merged.update(row)
+            rows[idx] = merged
+            replaced = True
+            break
+    if not replaced:
+        rows.append(row)
+    save_table("project_table", rows)
+    return row
+
+
+def resolve_unity_project_path(config, project_path=None, project_name=None, use_record=True):
+    if project_name:
+        return project_path_from_name(project_name)
+    raw_project_path = project_path or config.get("unity_project_path", "")
+    if not raw_project_path and use_record:
+        record = get_unity_project_record()
+        raw_project_path = record.get("project_path", "") if record else ""
+    if not raw_project_path:
+        return None
+    project_path = Path(raw_project_path).expanduser()
     if not project_path.is_absolute():
         project_path = ROOT / project_path
     return project_path.resolve()
+
+
+def unity_project_path(config):
+    project_path = resolve_unity_project_path(config)
+    if project_path is None:
+        raise SystemExit("Unity project is not configured; provide a project name or project path first")
+    return project_path
+
+
+def resolve_template_path(config, template_path=None):
+    path = Path(template_path or config.get("template_project_path") or DEFAULT_TEMPLATE).expanduser()
+    if not path.is_absolute():
+        path = ROOT / path
+    return path.resolve()
+
+
+def resolve_package_path(config, package_path=None):
+    path = Path(package_path or config.get("flow_package_path") or DEFAULT_FLOW_PACKAGE).expanduser()
+    if not path.is_absolute():
+        path = ROOT / path
+    return path.resolve()
+
+
+def required_unity_dirs(config, project_path):
+    return [
+        project_path / config.get("client_output_root", "Assets/Game/Business"),
+        project_path / config.get("ui_output_root", "Assets/Game/UI"),
+        project_path / config.get("art_output_root", "Assets/Game/Art"),
+        project_path / config.get("config_output_root", "Assets/Game/Config"),
+        project_path / config.get("proto_output_root", "Assets/Game/Generated/Proto"),
+        project_path / config.get("test_output_root", "Assets/Game/Tests"),
+    ]
+
+
+def ensure_unity_project_dirs(config, project_path):
+    created = []
+    for directory in required_unity_dirs(config, project_path):
+        if not directory.exists():
+            directory.mkdir(parents=True, exist_ok=True)
+            created.append(str(directory))
+    return created
 
 
 def report_path(kind, module_id):
@@ -95,14 +182,8 @@ def update_manifest_package(project_path, package_path=None):
 def create_project_from_template(project_path, template_path=None, package_path=None, force=False, update_config=True, config_path=None):
     config = load_unity_config(config_path)
     project_path = Path(project_path).expanduser().resolve()
-    template_path = Path(template_path or config.get("template_project_path") or DEFAULT_TEMPLATE).expanduser()
-    package_path = Path(package_path or config.get("flow_package_path") or DEFAULT_FLOW_PACKAGE).expanduser()
-    if not template_path.is_absolute():
-        template_path = ROOT / template_path
-    if not package_path.is_absolute():
-        package_path = ROOT / package_path
-    template_path = template_path.resolve()
-    package_path = package_path.resolve()
+    template_path = resolve_template_path(config, template_path=template_path)
+    package_path = resolve_package_path(config, package_path=package_path)
     if not template_path.exists():
         raise SystemExit(f"Unity template project not found: {template_path}")
     if project_path.exists() and any(project_path.iterdir()) and not force:
@@ -111,6 +192,7 @@ def create_project_from_template(project_path, template_path=None, package_path=
     project_path.mkdir(parents=True, exist_ok=True)
     shutil.copytree(template_path, project_path, dirs_exist_ok=True)
     manifest_path = update_manifest_package(project_path, package_path=package_path)
+    created_dirs = ensure_unity_project_dirs(config, project_path)
 
     config_updated = False
     if update_config:
@@ -124,8 +206,22 @@ def create_project_from_template(project_path, template_path=None, package_path=
         "template_path": str(template_path),
         "flow_package_path": str(package_path),
         "manifest_path": str(manifest_path),
+        "created_dirs": created_dirs,
         "config_updated": config_updated,
     }
+    upsert_unity_project_record(
+        {
+            "name": project_path.name,
+            "status": "created",
+            "project_path": str(project_path),
+            "template_path": str(template_path),
+            "flow_package_path": str(package_path),
+            "manifest_path": str(manifest_path),
+            "initialized": True,
+            "manifest_linked": True,
+            "verified": False,
+        }
+    )
     result = write_report("unity_project_reports", project_path.name, result)
     record_stage_report(
         "unity",
@@ -160,30 +256,55 @@ def link_flow_package(project_path, package_path=None):
         summary="Unity flow package linked",
         detail=result,
     )
+    upsert_unity_project_record(
+        {
+            "name": project_path.name,
+            "status": "linked",
+            "project_path": str(project_path),
+            "flow_package_path": str(Path(package_path or DEFAULT_FLOW_PACKAGE).expanduser().resolve()),
+            "manifest_path": str(manifest_path),
+            "initialized": True,
+            "manifest_linked": True,
+        }
+    )
     return result
 
 
 def verify_unity_project(project_path=None, config_path=None):
     config = load_unity_config(config_path)
-    project_path = Path(project_path or config.get("unity_project_path", "")).expanduser()
-    if not project_path.is_absolute():
-        project_path = ROOT / project_path
-    project_path = project_path.resolve()
-
-    package_path = Path(config.get("flow_package_path") or DEFAULT_FLOW_PACKAGE).expanduser()
-    if not package_path.is_absolute():
-        package_path = ROOT / package_path
-    package_path = package_path.resolve()
+    project_path = resolve_unity_project_path(config, project_path=project_path)
+    if project_path is None:
+        result = {
+            "ok": False,
+            "needs_project_name": True,
+            "reason": "Unity project is not configured",
+            "errors": ["Unity project is not configured; ask Owner for a Unity project name"],
+        }
+        result = write_report("unity_project_reports", "unity_project_unconfigured_verify", result)
+        record_stage_report(
+            "unity",
+            "project_prepare",
+            "blocked",
+            report_path_value=result.get("report_path", ""),
+            summary=result["reason"],
+            detail=result,
+        )
+        upsert_unity_project_record(
+            {
+                "name": "unity_project",
+                "status": "needs_project_name",
+                "initialized": False,
+                "manifest_linked": False,
+                "verified": False,
+                "errors": result["errors"],
+            }
+        )
+        return result
+    package_path = resolve_package_path(config)
 
     executable = Path(config.get("unity_executable", "")).expanduser()
     manifest_path = project_path / "Packages" / "manifest.json"
-    required_dirs = [
-        project_path / "Assets" / "Game" / "Business",
-        project_path / "Assets" / "Game" / "UI",
-        project_path / "Assets" / "Game" / "Art",
-        project_path / "Assets" / "Game" / "Config",
-        project_path / "Assets" / "Game" / "Generated",
-    ]
+    required_dirs = required_unity_dirs(config, project_path)
     errors = []
     if not project_path.exists():
         errors.append(f"project path missing: {project_path}")
@@ -222,6 +343,133 @@ def verify_unity_project(project_path=None, config_path=None):
         artifact_path=str(project_path),
         summary="Unity project verification " + ("passed" if result.get("ok") else "failed"),
         detail=result,
+    )
+    upsert_unity_project_record(
+        {
+            "name": project_path.name,
+            "status": "verified" if result.get("ok") else "verify_failed",
+            "project_path": str(project_path),
+            "flow_package_path": str(package_path),
+            "manifest_path": str(manifest_path),
+            "initialized": project_path.exists(),
+            "manifest_linked": bool(manifest_dependency),
+            "verified": result.get("ok"),
+            "errors": errors,
+        }
+    )
+    return result
+
+
+def ensure_unity_project(project_path=None, project_name=None, config_path=None, force=False):
+    config = load_unity_config(config_path)
+    target_path = resolve_unity_project_path(config, project_path=project_path, project_name=project_name)
+    if target_path is None:
+        result = {
+            "ok": False,
+            "needs_project_name": True,
+            "reason": "Unity project is not configured",
+            "message": "Ask Owner for a Unity project name before creating the first Unity project.",
+            "errors": ["Unity project name required"],
+        }
+        result = write_report("unity_project_reports", "unity_project_unconfigured_ensure", result)
+        record_stage_report(
+            "unity",
+            "project_prepare",
+            "blocked",
+            report_path_value=result.get("report_path", ""),
+            summary=result["reason"],
+            detail=result,
+        )
+        upsert_unity_project_record(
+            {
+                "name": "unity_project",
+                "status": "needs_project_name",
+                "initialized": False,
+                "manifest_linked": False,
+                "verified": False,
+                "last_ensure_report_path": result.get("report_path", ""),
+                "errors": result["errors"],
+            }
+        )
+        return result
+    template_path = resolve_template_path(config)
+    package_path = resolve_package_path(config)
+    actions = []
+
+    if not template_path.exists():
+        raise SystemExit(f"Unity template project not found: {template_path}")
+    if not package_path.exists():
+        raise SystemExit(f"Unity flow package not found: {package_path}")
+
+    manifest_path = target_path / "Packages" / "manifest.json"
+    should_create = force or not target_path.exists() or not manifest_path.exists()
+    if should_create:
+        create_project_from_template(
+            target_path,
+            template_path=str(template_path),
+            package_path=str(package_path),
+            force=force,
+            update_config=True,
+            config_path=config_path,
+        )
+        actions.append("created_project")
+        config = load_unity_config(config_path)
+    else:
+        linked_manifest = update_manifest_package(target_path, package_path=package_path)
+        actions.append("linked_package")
+        created_dirs = ensure_unity_project_dirs(config, target_path)
+        if created_dirs:
+            actions.append("created_required_dirs")
+        config["unity_project_path"] = str(target_path)
+        save_unity_config(config, config_path=config_path)
+        upsert_unity_project_record(
+            {
+                "name": target_path.name,
+                "status": "ensured",
+                "project_path": str(target_path),
+                "template_path": str(template_path),
+                "flow_package_path": str(package_path),
+                "manifest_path": str(linked_manifest),
+                "initialized": True,
+                "manifest_linked": True,
+            }
+        )
+
+    verify = verify_unity_project(project_path=str(target_path), config_path=config_path)
+    result = {
+        "ok": verify.get("ok", False),
+        "project_id": UNITY_PROJECT_RECORD_ID,
+        "project_path": str(target_path),
+        "template_path": str(template_path),
+        "flow_package_path": str(package_path),
+        "actions": actions,
+        "verify": verify,
+        "errors": verify.get("errors", []),
+    }
+    result = write_report("unity_project_reports", f"{target_path.name}_ensure", result)
+    record_stage_report(
+        "unity",
+        "project_prepare",
+        "passed" if result.get("ok") else "failed",
+        report_path_value=result.get("report_path", ""),
+        artifact_path=str(target_path),
+        summary="Unity project ensure " + ("passed" if result.get("ok") else "failed"),
+        detail={"actions": actions, "errors": result.get("errors", [])},
+    )
+    upsert_unity_project_record(
+        {
+            "name": target_path.name,
+            "status": "ready" if result.get("ok") else "blocked",
+            "project_path": str(target_path),
+            "template_path": str(template_path),
+            "flow_package_path": str(package_path),
+            "manifest_path": str(target_path / "Packages" / "manifest.json"),
+            "initialized": target_path.exists(),
+            "manifest_linked": bool(verify.get("manifest_dependency")),
+            "verified": result.get("ok"),
+            "last_ensure_report_path": result.get("report_path", ""),
+            "errors": result.get("errors", []),
+        }
     )
     return result
 
@@ -275,6 +523,18 @@ def copy_source_to_target(source, target_root):
 
 
 def sync_unity_module(module_id, config_path=None):
+    ensure_result = ensure_unity_project(config_path=config_path)
+    if not ensure_result.get("ok"):
+        result = {
+            "ok": False,
+            "module_id": module_id,
+            "reason": "unity project ensure failed",
+            "ensure": ensure_result,
+        }
+        result = write_report("unity_sync_reports", module_id, result)
+        record_stage_report("unity", "module_integrate", "failed", result.get("report_path", ""), module_id, summary=result["reason"], detail=result)
+        return result
+
     config = load_unity_config(config_path)
     project_path = unity_project_path(config)
     if not project_path.exists():
@@ -306,6 +566,7 @@ def sync_unity_module(module_id, config_path=None):
         "copied_count": len(copied),
         "copied_files": copied,
         "skipped": skipped,
+        "ensure": ensure_result,
     }
     result = write_report("unity_sync_reports", module_id, result)
     record_stage_report(

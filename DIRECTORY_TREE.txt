@@ -82,6 +82,8 @@ NexusLite 轻量多 Agent 工作流目录结构说明
 ├── tasks/
 │   ├── module_task_table.json
 │   │   └── 模块主状态表。
+│   ├── project_table.json
+│   │   └── 工作区级工程事实表，记录 Unity 工程路径、初始化、Package 引用和验证状态。
 │   ├── contract_table.json
 │   │   └── 从四合一文档抽取的可校验契约。
 │   ├── agent_sub_task.json

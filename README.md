@@ -52,6 +52,7 @@ python3 tools/workflow_runner.py compat --module-id account_register --old-proto
 python3 tools/workflow_runner.py archive --module-id account_register --version v0.1.0
 
 # Unity 工程同步与检查
+python3 tools/workflow_runner.py unity-project-ensure --project-name MyUnityProject
 python3 tools/workflow_runner.py unity-project-create --project-path /Users/camera/WorkSpace/MyUnityProject
 python3 tools/workflow_runner.py unity-flow-package-link --project-path /Users/camera/WorkSpace/MyUnityProject
 python3 tools/workflow_runner.py unity-project-verify
@@ -65,6 +66,8 @@ python3 tools/workflow_runner.py unity-qa --module-id account_register
 ```
 
 真实开发默认不允许假产物路径。仅做纯流程冒烟时，可以在 `agent-output-submit` 使用 `--allow-missing-output`，但这不应用于实际模块归档。
+
+`unity-sync` 会在同步模块前自动执行 `unity-project-ensure`。若工作区尚未绑定 Unity 工程，调度中枢必须先询问 Owner 工程名称，再用 `unity-project-ensure --project-name <name>` 按 `unity/template_project` 创建工程、引用 `unity/flow_package`、创建必需输出目录，并在 `tasks/project_table.json`、`tasks/unity_project_reports` 和 `tasks/stage_report_table.json` 中记录结果。
 
 ## NexusLite Console
 

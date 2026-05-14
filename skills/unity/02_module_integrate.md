@@ -19,12 +19,13 @@ format: stage_skill
 - `prefab_check_report_path:string optional`
 
 阶段目标：
-1. 将 NexusLite 模块产物同步到 Unity 工程。
-2. 校验 UI 描述和 QA 测试 spec。
-3. 生成或更新模块 UI prefab。
-4. 检查 prefab 可加载、基础结构完整。
-5. 生成 Bootstrap 场景用于打开查看面板。
-6. 输出同步、spec、prefab 和场景报告。
+1. 同步前自动确保工作区 Unity 工程存在、已引用 flow package 且必需目录齐全；若尚未绑定工程，返回需要工程名称的阻塞结果，由调度中枢询问 Owner。
+2. 将 NexusLite 模块产物同步到 Unity 工程。
+3. 校验 UI 描述和 QA 测试 spec。
+4. 生成或更新模块 UI prefab。
+5. 检查 prefab 可加载、基础结构完整。
+6. 生成 Bootstrap 场景用于打开查看面板。
+7. 输出同步、spec、prefab 和场景报告。
 
 可执行命令：
 - `python3 tools/workflow_runner.py unity-sync --module-id <module_id>`

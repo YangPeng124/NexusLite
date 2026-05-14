@@ -19,6 +19,7 @@ NexusLite Console 是本地只读观察面板，用于查看模块进度、契�
 - QA Agent：根据 test 契约产出测试用例和自测清单。
 - 兼容 Agent：检查协议、配置、存档和资源路径兼容。
 - Unity Agent：根据调度中枢任务执行 Unity 工程准备、模块同步、Prefab 生成 / 检查和 Unity 测试。
+- Unity 工程是一工作区一工程；首次进入 Unity 同步阶段且尚未绑定工程时，调度中枢必须先询问 Owner 工程名称，再按模板创建、引用 flow package，并记录到 `project_table`，后续模块复用同一工程。
 - Build Agent：根据调度中枢任务执行资源包构建、安装包导出和构建报告整理。
 
 ## 人类常用聊天指令

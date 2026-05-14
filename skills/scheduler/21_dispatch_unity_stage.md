@@ -36,6 +36,7 @@ format: stage_dispatch_skill
 - Unity Agent 输出必须回到 scheduler，不得直接修改任务表状态。
 
 可用底层命令：
+- `python3 tools/workflow_runner.py unity-project-ensure --project-name <name>`
 - `python3 tools/workflow_runner.py unity-project-create --project-path <path>`
 - `python3 tools/workflow_runner.py unity-flow-package-link --project-path <path>`
 - `python3 tools/workflow_runner.py unity-project-verify`
@@ -46,3 +47,10 @@ format: stage_dispatch_skill
 - `python3 tools/workflow_runner.py unity-bootstrap-build --module-id <module_id>`
 - `python3 tools/workflow_runner.py unity-test --module-id <module_id> --mode <mode>`
 - `python3 tools/workflow_runner.py unity-qa --module-id <module_id>`
+
+工程准备规则：
+- 一个 NexusLite 工作区只绑定一个 Unity 工程。
+- `unity-sync` 前会自动执行 `unity-project-ensure`。
+- 首次进入 Unity 阶段时，若工作区尚未绑定工程，必须先询问 Owner 工程名称；未获得工程名称前不得自动创建工程。
+- 获得工程名称后，按 `unity/template_project` 创建工程、引用 `unity/flow_package`、创建必需输出目录，并写入 `tasks/project_table.json`。
+- 后续模块若工程存在且验证通过，不重复创建。

@@ -36,6 +36,7 @@ from tools.unity_adapter import (  # noqa: E402
     check_prefabs,
     create_project_from_template,
     link_flow_package,
+    ensure_unity_project,
     run_unity_check,
     run_unity_qa,
     sync_unity_module,
@@ -1060,6 +1061,13 @@ def cmd_unity_project_verify(args):
     raise SystemExit(0 if result.get("ok") else 1)
 
 
+def cmd_unity_project_ensure(args):
+    result = ensure_unity_project(project_path=args.project_path, project_name=args.project_name, config_path=args.config, force=args.force)
+    event("unity_project", "unity_project_ensured", result)
+    print_json(result)
+    raise SystemExit(0 if result.get("ok") else 1)
+
+
 def cmd_unity_prefab_build(args):
     require_module(args.module_id)
     result = build_prefabs(args.module_id, config_path=args.config)
@@ -1344,6 +1352,13 @@ def build_parser():
     unity_project_verify.add_argument("--project-path", default="")
     unity_project_verify.add_argument("--config", default="")
     unity_project_verify.set_defaults(func=cmd_unity_project_verify)
+
+    unity_project_ensure = sub.add_parser("unity-project-ensure")
+    unity_project_ensure.add_argument("--project-path", default="")
+    unity_project_ensure.add_argument("--project-name", default="")
+    unity_project_ensure.add_argument("--config", default="")
+    unity_project_ensure.add_argument("--force", action="store_true")
+    unity_project_ensure.set_defaults(func=cmd_unity_project_ensure)
 
     unity_prefab_build = sub.add_parser("unity-prefab-build")
     unity_prefab_build.add_argument("--module-id", required=True)

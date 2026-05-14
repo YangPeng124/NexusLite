@@ -48,7 +48,16 @@ REVIEW_AGENTS = {"client", "art", "qa", "server"}
 REVIEW_STATUS = {"同意", "驳回", "部分通过-需整改", "附带建议-同意"}
 BUG_SEVERITY = {"fatal", "serious", "normal", "tiny"}
 ACTIVE_OUTPUT_STATUS = {"done", "submitted"}
-RUNTIME_DIRS = ["docs/draft", "docs/final", "tasks/slices"]
+RUNTIME_DIRS = [
+    "docs/draft",
+    "docs/final",
+    "tasks/slices",
+    "tasks/unity_test_specs",
+    "tasks/unity_project_reports",
+    "tasks/unity_sync_reports",
+    "tasks/unity_spec_reports",
+    "tasks/unity_check_reports",
+]
 OUTPUT_DIRS = ["src", "server", "proto", "assets", "config/excel_src", "config/csv_export"]
 RESET_TABLES = [
     "project_table",

@@ -21,10 +21,10 @@ python3 tools/workflow_runner.py read-slice --module-id account_register --agent
 ## 常用命令
 
 ```bash
-# 回归初始状态：清空文档运行产物、切片、任务表和锁文件，不删除 src/server/proto/assets/config
+# 回归初始状态：清空任务表、草稿/定稿、切片、Unity 测试规格、阶段报告和锁文件，不删除 src/server/proto/assets/config
 python3 tools/workflow_runner.py reset
 
-# 回归初始状态并清空开发产物目录
+# 回归初始状态并清空开发产物目录与 Python 缓存
 python3 tools/workflow_runner.py reset --with-outputs --clean-cache
 
 # 查看模块状态

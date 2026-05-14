@@ -119,7 +119,7 @@ NexusLite Console 是本地只读观察面板，用于查看模块进度、契�
 ```
 
 调度中枢动作：
-1. 调用 `reset`，清空任务表、草稿 / 定稿、切片、Unity 测试规格、阶段报告和锁文件。
+1. 调用 `reset`，清空任务表、草稿 / 定稿、切片、测试用例、Unity 测试规格、阶段报告、锁文件和 Unity 工程绑定。
 2. 默认保留 `src/server/proto/assets/config`。
 3. 如人类明确要求“连产物也清空”，调用 `reset --with-outputs --clean-cache`。
 

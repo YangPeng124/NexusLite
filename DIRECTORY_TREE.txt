@@ -102,6 +102,8 @@ NexusLite 轻量多 Agent 工作流目录结构说明
 │   │   └── 工作流事件日志。
 │   ├── slices/
 │   │   └── 权限切片结果目录。
+│   ├── test_cases/
+│   │   └── QA 测试用例和自测清单产物目录；reset 时会清空。
 │   ├── unity_test_specs/
 │   │   └── 模块 Unity UI 测试规格。
 │   ├── unity_project_reports/
@@ -155,4 +157,5 @@ NexusLite 轻量多 Agent 工作流目录结构说明
 3. docs/draft、docs/final、tasks/slices 默认由 new-module / finalize 生成内容。
 4. 普通业务任务只能修改对应模块的 docs、tasks、src/unity_client、server、proto、assets 产物。
 5. unity/ 是 Unity 新工程模板和流程工具包等基础设施目录，默认只读；只有人类 Owner 明确提出 Unity 基础设施修改任务时才能改动。
-6. tools、schemas、auto_check 也是基础设施目录，普通业务任务不得改动。
+6. reset 会清空 tasks/test_cases，避免测试用例产物在重置后残留为未跟踪文件；同时会清空 config/unity_project.json 中的 unity_project_path，解除本地 Unity 工程绑定。
+7. tools、schemas、auto_check 也是基础设施目录，普通业务任务不得改动。

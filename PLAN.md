@@ -192,3 +192,8 @@ Unity 阶段边界：
 - Build Agent 角色和技能目录已经存在。
 - 当前 `workflow_runner.py` 尚未提供独立 build 命令。
 - 因此 Build 阶段属于规划中的后续扩展，不能作为当前归档门禁的已实现自动步骤。
+
+## 16. Reset 清理范围
+- `reset` 会清空流程表、`docs/draft`、`docs/final`、`tasks/slices`、`tasks/test_cases`、Unity 测试规格、Unity 阶段报告、锁文件和 `config/unity_project.json` 中的 `unity_project_path`。
+- `reset` 默认保留业务产物目录 `src`、`server`、`proto`、`assets`、`config/excel_src` 和 `config/csv_export`。
+- `reset --with-outputs --clean-cache` 会额外清空上述业务产物目录并清理 Python 缓存。

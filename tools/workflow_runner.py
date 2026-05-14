@@ -53,6 +53,7 @@ RUNTIME_DIRS = [
     "docs/draft",
     "docs/final",
     "tasks/slices",
+    "tasks/test_cases",
     "tasks/unity_test_specs",
     "tasks/unity_project_reports",
     "tasks/unity_sync_reports",
@@ -1162,6 +1163,18 @@ def clear_pycache():
     return removed
 
 
+def clear_unity_project_binding():
+    config_path = ROOT / "config" / "unity_project.json"
+    if not config_path.exists():
+        return False
+    config = json.loads(config_path.read_text(encoding="utf-8"))
+    if config.get("unity_project_path", "") == "":
+        return False
+    config["unity_project_path"] = ""
+    config_path.write_text(json.dumps(config, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return True
+
+
 def cmd_reset(args):
     removed = []
     init_workspace(verbose=False)
@@ -1175,6 +1188,7 @@ def cmd_reset(args):
     removed.extend(clear_lock_files())
     if args.clean_cache:
         removed.extend(clear_pycache())
+    unity_project_path_cleared = clear_unity_project_binding()
     errors = validate_all_tables()
     removed.extend(clear_lock_files())
     result = {
@@ -1183,6 +1197,7 @@ def cmd_reset(args):
         "tables_cleared": RESET_TABLES,
         "runtime_dirs_cleared": RUNTIME_DIRS,
         "output_dirs_cleared": OUTPUT_DIRS if args.with_outputs else [],
+        "unity_project_path_cleared": unity_project_path_cleared,
         "removed_count": len(removed),
         "errors": errors,
     }

@@ -3,7 +3,9 @@ NexusLite 轻量多 Agent 工作流目录结构说明
 
 .
 ├── AGENTS.md
-│   └── 一人 Owner + 调度中枢 + 多 Agent 执行章程。
+│   └── 一人 Owner + 调度中枢 + 多 Agent 执行章程；包含权限隔离和基础设施保护规则。
+├── CHAT_WORKFLOW.md
+│   └── 聊天调度层使用规范；说明人类常用指令、确认点、Agent 产出规则和业务任务可改范围。
 ├── PLAN.md
 │   └── 契约型一致性流程与模块状态机说明。
 ├── README.md
@@ -12,81 +14,137 @@ NexusLite 轻量多 Agent 工作流目录结构说明
 │   └── 给调度中枢 / Agent 使用的全局工作提示。
 ├── workflow_exception_handling.md
 │   └── 流程异常处理规则。
+├── WORKFLOW_DOC_SYNC.md
+│   └── 工作流文档同步规则；修改流程、权限、目录、CLI 或技能时必须按此检查关联文档。
 ├── art_asset_dependency.md
 │   └── 美术资源 hard / soft 依赖分级规则。
 ├── init_db.py
 │   └── 初始化目录和 tasks 数据表。
 ├── core_scheduler.py
-│   └── 调度核心辅助函数：状态更新、模块锁、Bug、归档。
+│   └── 调度核心辅助函数：状态更新、模块锁、Bug、跟进项、归档。
 │
 ├── docs/
-│   ├── template/four_in_one_template.md
-│   │   └── 面向 2D 联网小游戏的四合一需求文档模板。
+│   ├── template/
+│   │   └── four_in_one_template.md：四合一需求文档模板。
 │   ├── draft/
-│   │   └── 草稿文档目录。
+│   │   └── 草稿文档目录，由 new-module 生成和迭代。
 │   └── final/
-│       └── 定稿文档目录。
+│       └── 定稿文档目录，由 finalize 生成。
 │
 ├── skills/
 │   ├── README.md
 │   ├── scheduler/
-│   │   └── 调度中枢 Agent 单技能文件。
+│   │   └── 调度中枢 Agent 技能：初始化、定稿、切片、契约抽取、任务分发、一致性检查、归档等。
 │   ├── planner/
-│   │   └── 策划 Agent 单技能文件。
+│   │   └── 策划 Agent 技能：草稿创建、范围收敛、影响分析、文档修订。
 │   ├── client/
-│   │   └── 客户端 Agent 单技能文件。
+│   │   └── 客户端 Agent 技能：Unity 2D 业务开发、协议接入、自测、联调修复。
 │   ├── art/
-│   │   └── 美术 Agent 单技能文件。
+│   │   └── 美术 Agent 技能：2D UI / 图标 / 背景 / 占位资源生产和资源规范检查。
 │   ├── qa/
-│   │   └── QA Agent 单技能文件。
-│   └── server/
-│       └── 后端 Agent 单技能文件。
+│   │   └── QA Agent 技能：测试点预览、测试用例、全测执行、Bug 分级、回归。
+│   ├── server/
+│   │   └── 后端 Agent 技能：协议维护、代码生成、轻量服务端开发、联调修复。
+│   ├── compat/
+│   │   └── 兼容 Agent 技能：协议、配置、存档、资源路径兼容检查。
+│   ├── unity/
+│   │   └── Unity Agent 技能：工程准备、模块同步、Prefab 生成 / 检查、Unity 编译和 QA。
+│   └── build/
+│       └── Build Agent 技能：资源构建、安装包导出、构建报告。
 │
 ├── tools/
 │   ├── workflow_runner.py
-│   │   └── 主入口：建模块、定稿、切片、契约抽取、Agent 任务、输出提交、一致性检查、联调、自测、兼容、归档。
+│   │   └── 主入口：建模块、定稿、切片、契约抽取、Agent 任务、输出提交、一致性检查、联调、自测、兼容、归档、Unity 阶段命令。
 │   ├── contract_extractor.py
 │   │   └── 从定稿切片抽取 logic / art / test / network_proto 契约。
 │   ├── doc_validator.py
+│   │   └── 四合一文档完整性和占位内容校验。
 │   ├── doc_slicer.py
+│   │   └── 按板块和三级标题生成权限切片。
 │   ├── slice_reader.py
+│   │   └── 按 Agent 权限读取授权切片。
 │   ├── table_store.py
-│   └── table_validator.py
+│   │   └── tasks JSON 表读写、加锁和 schema 校验。
+│   ├── unity_adapter.py
+│   │   └── Unity 工程创建、包引用、模块同步、Prefab / QA 命令适配。
+│   └── art_generator.py
+│       └── 根据 art 契约生成 2D PNG 占位资源。
 │
 ├── schemas/
-│   └── tasks 目录内各 JSON 数据表的结构约束，包含 contract_table、agent_output_table、retrospective_table。
+│   └── tasks 目录内各 JSON 数据表和 Unity spec 的结构约束。
 │
 ├── tasks/
+│   ├── module_task_table.json
+│   │   └── 模块主状态表。
 │   ├── contract_table.json
 │   │   └── 从四合一文档抽取的可校验契约。
+│   ├── agent_sub_task.json
+│   │   └── 分配给各 Agent 的子任务。
 │   ├── agent_output_table.json
 │   │   └── Agent 输出声明：版本、切片、契约、产物路径。
-│   ├── retrospective_table.json
-│   │   └── 模块复盘沉淀。
-│   ├── module_task_table.json
-│   ├── agent_sub_task.json
 │   ├── asset_status_table.json
+│   │   └── 美术资源交付状态和 hard / soft 依赖。
 │   ├── bug_table.json
+│   │   └── Bug 记录和严重级别。
 │   ├── compat_check_table.json
+│   │   └── 兼容检查结果。
+│   ├── stage_report_table.json
+│   │   └── Unity、Build、Compat 等阶段报告索引。
 │   ├── workflow_event_log.json
-│   └── slices/
-│       └── 权限切片结果目录。
+│   │   └── 工作流事件日志。
+│   ├── slices/
+│   │   └── 权限切片结果目录。
+│   ├── unity_test_specs/
+│   │   └── 模块 Unity UI 测试规格。
+│   ├── unity_project_reports/
+│   │   └── Unity 工程准备和验证报告。
+│   ├── unity_sync_reports/
+│   │   └── 模块同步到 Unity 工程的报告。
+│   ├── unity_spec_reports/
+│   │   └── Unity UI / QA spec 校验报告。
+│   └── unity_check_reports/
+│       └── Unity 编译、Prefab、Bootstrap、QA 执行报告和日志。
 │
 ├── auto_check/
 │   ├── proto_compat_checker.py
+│   │   └── 协议向后兼容检查。
 │   ├── asset_size_checker.py
+│   │   └── 美术资源格式、命名和尺寸检查。
 │   └── dependency_scanner.py
+│       └── 依赖扫描辅助工具。
+│
+├── unity/
+│   ├── template_project/
+│   │   └── 创建新 Unity 工程时使用的基础模板工程。
+│   └── flow_package/
+│       └── Unity 流程工具包，包含 Editor 工具、运行时公共组件和测试基座。
 │
 ├── art_standard/
+│   └── 美术资源规范说明。
 ├── 七大全局强制规范/
+│   └── 全局强制规范说明。
+├── config/
+│   ├── unity_project.json
+│   │   └── Unity 工程路径、同步映射、保护路径和 batchmode 配置。
+│   ├── excel_src/
+│   │   └── 配置源文件目录。
+│   └── csv_export/
+│       └── 配置导出目录。
+│
 ├── src/
+│   └── 客户端业务产物目录，普通模块默认写入 src/unity_client/<module_id>。
 ├── server/
+│   └── 服务端业务产物目录。
 ├── proto/
-├── assets/
-└── config/
+│   └── 协议文件和生成代码目录。
+└── assets/
+    └── 美术产物目录，普通模块默认写入 assets/<module_id>。
 
 运行时说明
 ----------
 1. tasks/*.json 是本地工作流运行数据，会随着命令执行变化。
 2. tasks/*.lock 是文件锁辅助文件，不需要人工编辑。
-3. docs/draft、docs/final、tasks/slices 默认保持为空，由 new-module / finalize 生成内容。
+3. docs/draft、docs/final、tasks/slices 默认由 new-module / finalize 生成内容。
+4. 普通业务任务只能修改对应模块的 docs、tasks、src/unity_client、server、proto、assets 产物。
+5. unity/ 是 Unity 新工程模板和流程工具包等基础设施目录，默认只读；只有人类 Owner 明确提出 Unity 基础设施修改任务时才能改动。
+6. tools、schemas、auto_check 也是基础设施目录，普通业务任务不得改动。

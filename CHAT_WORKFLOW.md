@@ -5,6 +5,8 @@
 
 Python CLI 是调度中枢的内部执行工具，不是人类日常操作界面。除非调试或排障，人类不需要手动执行 `tools/workflow_runner.py`。
 
+NexusLite Console 是本地只读观察面板，用于查看模块进度、契约、Agent 产出、Bug、资源、阶段报告和归档门禁；它不得绕过聊天调度层直接推进流程或修改工作流状态。
+
 修改工作流、状态机、目录结构、权限边界、CLI 命令或 Agent 技能时，调度中枢必须先读取并遵守 `WORKFLOW_DOC_SYNC.md`。
 
 ## 角色边界

@@ -66,6 +66,20 @@ python3 tools/workflow_runner.py unity-qa --module-id account_register
 
 真实开发默认不允许假产物路径。仅做纯流程冒烟时，可以在 `agent-output-submit` 使用 `--allow-missing-output`，但这不应用于实际模块归档。
 
+## NexusLite Console
+
+Console 是本地只读工作流看板，用于查看模块进度、契约完成度、Agent 产出、Bug、美术资源、阶段报告和归档门禁。它不推进流程，也不直接修改 `tasks/*.json`。
+
+```bash
+python3 console/server/app.py
+```
+
+然后打开：
+
+```text
+http://localhost:8765/
+```
+
 ## 本地密钥配置
 
 需要调用外部模型能力时，使用本地 `.env` 保存密钥，不把真实密钥提交到仓库。

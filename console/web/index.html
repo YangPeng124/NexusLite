@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>NexusLite Console</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div>
+        <h1>NexusLite Console</h1>
+        <p>只读工作流看板</p>
+      </div>
+      <button id="refresh">刷新</button>
+    </header>
+    <main>
+      <section class="summary-grid" id="summary"></section>
+      <section class="layout">
+        <aside>
+          <div class="panel-title">模块</div>
+          <div id="modules" class="module-list"></div>
+        </aside>
+        <section class="detail" id="detail">
+          <div class="empty">正在读取本地任务表...</div>
+        </section>
+      </section>
+    </main>
+    <script src="/app.js"></script>
+  </body>
+</html>

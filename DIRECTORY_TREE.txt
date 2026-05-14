@@ -70,6 +70,12 @@ NexusLite 轻量多 Agent 工作流目录结构说明
 │   └── art_generator.py
 │       └── 根据 art 契约生成 2D PNG 占位资源。
 │
+├── console/
+│   ├── server/
+│   │   └── app.py：本地只读 Console 服务，读取 tasks/*.json 并提供 API。
+│   └── web/
+│       └── NexusLite Console 静态页面，用于查看模块进度、产出、Bug 和归档门禁。
+│
 ├── schemas/
 │   └── tasks 目录内各 JSON 数据表和 Unity spec 的结构约束。
 │

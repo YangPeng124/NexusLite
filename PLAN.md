@@ -3,6 +3,8 @@
 ## 定位
 本文件描述 NexusLite 当前可执行工作流、状态机和门禁。新聊天会话首次处理本仓库任务时，应结合 `AGENTS.md`、`CHAT_WORKFLOW.md`、`DIRECTORY_TREE.txt` 和本次阶段所需 `skills/*` 文件一起读取。修改工作流相关内容时，必须先遵守 `WORKFLOW_DOC_SYNC.md`。
 
+`console/` 提供本地只读 NexusLite Console，用于观察模块进度、产出、Bug、资源、阶段报告和归档门禁。Console 不属于状态机推进入口，不替代聊天调度层或 `tools/workflow_runner.py`。
+
 ## 流程总顺序
 人类发起需求 → 策划草稿 → 范围自检 → 人类确认 → 定稿与切片 → 契约抽取 → 多 Agent 任务创建 → Agent 输出提交 → 一致性检查 → Unity 模块集成 → 联调 → 自测 / QA → Bug 闭环 → 兼容性检查 → 模块归档 → 复盘沉淀
 

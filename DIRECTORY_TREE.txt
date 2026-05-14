@@ -105,7 +105,7 @@ NexusLite 轻量多 Agent 工作流目录结构说明
 │   ├── test_cases/
 │   │   └── QA 测试用例和自测清单产物目录；reset 时会清空。
 │   ├── unity_test_specs/
-│   │   └── 模块 Unity UI 测试规格。
+│   │   └── 模块 Unity UI 测试规格；同步到 Unity 工程后由 Unity Agent 在 `unity-pipeline` 中执行。
 │   ├── unity_project_reports/
 │   │   └── Unity 工程准备和验证报告。
 │   ├── unity_sync_reports/
@@ -127,7 +127,7 @@ NexusLite 轻量多 Agent 工作流目录结构说明
 │   ├── template_project/
 │   │   └── 创建新 Unity 工程时使用的基础模板工程。
 │   └── flow_package/
-│       └── Unity 流程工具包，包含 Editor 工具、运行时公共组件和测试基座。
+│       └── Unity 流程工具包，包含 Editor 工具、运行时公共组件、GameEntry / LaunchProfile、prefab controller 绑定和测试基座。
 │
 ├── art_standard/
 │   └── 美术资源规范说明。
@@ -159,3 +159,4 @@ NexusLite 轻量多 Agent 工作流目录结构说明
 5. unity/ 是 Unity 新工程模板和流程工具包等基础设施目录，默认只读；只有人类 Owner 明确提出 Unity 基础设施修改任务时才能改动。
 6. reset 会清空 tasks/test_cases，避免测试用例产物在重置后残留为未跟踪文件；同时会清空 config/unity_project.json 中的 unity_project_path，解除本地 Unity 工程绑定。
 7. tools、schemas、auto_check 也是基础设施目录，普通业务任务不得改动。
+8. Unity 工程正式入口采用单一 Assets/Game/Scenes/GameEntry.unity；模块测试通过 Assets/Game/LaunchProfiles/<module_id>.qa.json 指定待测 prefab、mock transport 和 QA spec。

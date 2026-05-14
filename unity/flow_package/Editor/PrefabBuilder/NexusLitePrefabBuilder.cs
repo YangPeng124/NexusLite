@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Reflection;
 using NexusLite.Workflow.Runtime.UI;
 using TMPro;
 using UnityEditor;
@@ -55,6 +56,7 @@ namespace NexusLite.Workflow.Editor.PrefabBuilder
             ApplyRect(root.GetComponent<RectTransform>(), GetFloatArray(spec, "rect"), "stretch");
             var binding = root.AddComponent<NexusLiteUiBinding>();
             var bindingEntries = new List<NexusLiteUiBinding.Entry>();
+            var controller = AddController(root, GetString(spec, "controller_type"));
             if (GetBool(spec, "auto_demo_controller"))
             {
                 root.AddComponent<NexusLiteDemoPanelController>();
@@ -75,10 +77,119 @@ namespace NexusLite.Workflow.Editor.PrefabBuilder
                 });
             }
             binding.SetEntries(bindingEntries);
+            AssignControllerBindings(controller, root.transform, bindingEntries, jsonPath);
 
             PrefabUtility.SaveAsPrefabAsset(root, outputPath);
             UnityEngine.Object.DestroyImmediate(root);
             Debug.Log($"NexusLite prefab built: {outputPath}");
+        }
+
+        private static MonoBehaviour AddController(GameObject root, string controllerTypeName)
+        {
+            if (string.IsNullOrWhiteSpace(controllerTypeName))
+            {
+                return null;
+            }
+
+            var controllerType = FindType(controllerTypeName);
+            if (controllerType == null)
+            {
+                throw new InvalidDataException($"Controller type not found: {controllerTypeName}");
+            }
+            if (!typeof(MonoBehaviour).IsAssignableFrom(controllerType))
+            {
+                throw new InvalidDataException($"Controller type must inherit MonoBehaviour: {controllerTypeName}");
+            }
+            return root.AddComponent(controllerType) as MonoBehaviour;
+        }
+
+        private static Type FindType(string typeName)
+        {
+            var type = Type.GetType(typeName);
+            if (type != null)
+            {
+                return type;
+            }
+            foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies())
+            {
+                type = assembly.GetType(typeName);
+                if (type != null)
+                {
+                    return type;
+                }
+            }
+            return null;
+        }
+
+        private static void AssignControllerBindings(
+            MonoBehaviour controller,
+            Transform root,
+            IEnumerable<NexusLiteUiBinding.Entry> entries,
+            string jsonPath
+        )
+        {
+            if (controller == null)
+            {
+                return;
+            }
+
+            var controllerType = controller.GetType();
+            foreach (var entry in entries)
+            {
+                if (string.IsNullOrWhiteSpace(entry.field))
+                {
+                    continue;
+                }
+
+                var target = root.Find(entry.path);
+                if (target == null)
+                {
+                    throw new InvalidDataException($"{jsonPath}: binding path not found: {entry.path}");
+                }
+
+                var component = ResolveComponent(target.gameObject, entry.type);
+                if (component == null)
+                {
+                    throw new InvalidDataException($"{jsonPath}: binding component not found: {entry.path} ({entry.type})");
+                }
+
+                var field = controllerType.GetField(entry.field, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+                if (field == null)
+                {
+                    throw new InvalidDataException($"{jsonPath}: controller field not found: {controllerType.FullName}.{entry.field}");
+                }
+                if (!field.FieldType.IsAssignableFrom(component.GetType()))
+                {
+                    throw new InvalidDataException(
+                        $"{jsonPath}: controller field type mismatch: {entry.field} expects {field.FieldType.Name}, got {component.GetType().Name}"
+                    );
+                }
+
+                field.SetValue(controller, component);
+            }
+            EditorUtility.SetDirty(controller);
+        }
+
+        private static Component ResolveComponent(GameObject go, string typeName)
+        {
+            switch ((typeName ?? string.Empty).ToLowerInvariant())
+            {
+                case "button":
+                    return go.GetComponent<Button>();
+                case "input":
+                case "inputfield":
+                case "tmp_inputfield":
+                case "tmp_input":
+                    return go.GetComponent<TMP_InputField>();
+                case "text":
+                case "tmp_text":
+                case "textmeshprougui":
+                    return go.GetComponent<TextMeshProUGUI>();
+                case "image":
+                    return go.GetComponent<Image>();
+                default:
+                    return go.GetComponent<Component>();
+            }
         }
 
         private static void BuildNode(Dictionary<string, object> node, Transform parent, string path, List<NexusLiteUiBinding.Entry> bindings)

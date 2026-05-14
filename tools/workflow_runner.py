@@ -33,6 +33,8 @@ from tools.table_store import load_table, now_ts, save_table, upsert_row, valida
 from tools.unity_adapter import (  # noqa: E402
     build_prefabs,
     build_bootstrap_scene,
+    build_game_entry,
+    build_launch_profile,
     check_prefabs,
     create_project_from_template,
     link_flow_package,
@@ -40,6 +42,7 @@ from tools.unity_adapter import (  # noqa: E402
     run_unity_check,
     run_unity_qa,
     sync_unity_module,
+    unity_pipeline,
     validate_unity_specs,
     verify_unity_project,
 )
@@ -1093,6 +1096,22 @@ def cmd_unity_bootstrap_build(args):
     raise SystemExit(0 if result.get("ok") else 1)
 
 
+def cmd_unity_game_entry_build(args):
+    require_module(args.module_id)
+    result = build_game_entry(args.module_id, config_path=args.config)
+    event(args.module_id, "unity_game_entry_build_finished", result)
+    print_json(result)
+    raise SystemExit(0 if result.get("ok") else 1)
+
+
+def cmd_unity_launch_profile_build(args):
+    require_module(args.module_id)
+    result = build_launch_profile(args.module_id, config_path=args.config)
+    event(args.module_id, "unity_launch_profile_build_finished", result)
+    print_json(result)
+    raise SystemExit(0 if result.get("ok") else 1)
+
+
 def cmd_unity_spec_validate(args):
     require_module(args.module_id)
     result = validate_unity_specs(args.module_id)
@@ -1120,6 +1139,14 @@ def cmd_unity_project_create(args):
     )
     event("unity_project", "unity_project_created", result)
     print_json(result)
+
+
+def cmd_unity_pipeline(args):
+    require_module(args.module_id)
+    result = unity_pipeline(args.module_id, config_path=args.config)
+    event(args.module_id, "unity_pipeline_finished", result)
+    print_json(result)
+    raise SystemExit(0 if result.get("ok") else 1)
 
 
 def cmd_unity_flow_package_link(args):
@@ -1390,6 +1417,16 @@ def build_parser():
     unity_bootstrap_build.add_argument("--config", default="")
     unity_bootstrap_build.set_defaults(func=cmd_unity_bootstrap_build)
 
+    unity_game_entry_build = sub.add_parser("unity-game-entry-build")
+    unity_game_entry_build.add_argument("--module-id", required=True)
+    unity_game_entry_build.add_argument("--config", default="")
+    unity_game_entry_build.set_defaults(func=cmd_unity_game_entry_build)
+
+    unity_launch_profile_build = sub.add_parser("unity-launch-profile-build")
+    unity_launch_profile_build.add_argument("--module-id", required=True)
+    unity_launch_profile_build.add_argument("--config", default="")
+    unity_launch_profile_build.set_defaults(func=cmd_unity_launch_profile_build)
+
     unity_spec_validate = sub.add_parser("unity-spec-validate")
     unity_spec_validate.add_argument("--module-id", required=True)
     unity_spec_validate.set_defaults(func=cmd_unity_spec_validate)
@@ -1398,6 +1435,11 @@ def build_parser():
     unity_qa.add_argument("--module-id", required=True)
     unity_qa.add_argument("--config", default="")
     unity_qa.set_defaults(func=cmd_unity_qa)
+
+    unity_pipeline_cmd = sub.add_parser("unity-pipeline")
+    unity_pipeline_cmd.add_argument("--module-id", required=True)
+    unity_pipeline_cmd.add_argument("--config", default="")
+    unity_pipeline_cmd.set_defaults(func=cmd_unity_pipeline)
 
     unity_project_create = sub.add_parser("unity-project-create")
     unity_project_create.add_argument("--project-path", required=True)

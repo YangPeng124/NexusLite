@@ -1,4 +1,5 @@
 using System.IO;
+using NexusLite.Workflow.Runtime.UI;
 using UnityEditor;
 using UnityEngine;
 
@@ -20,8 +21,24 @@ namespace NexusLite.Workflow.Editor.QA
                 }
             }
 
+            var prefabs = Directory.Exists("Assets/Game/UI")
+                ? Directory.GetFiles("Assets/Game/UI", "*.prefab", SearchOption.AllDirectories)
+                : new string[0];
+            foreach (var prefabFile in prefabs)
+            {
+                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(prefabFile);
+                if (prefab == null)
+                {
+                    throw new FileLoadException($"QA prefab failed to load: {prefabFile}");
+                }
+                if (prefab.GetComponent<NexusLiteUiBinding>() == null)
+                {
+                    throw new InvalidDataException($"QA prefab missing binding: {prefabFile}");
+                }
+            }
+
             AssetDatabase.Refresh();
-            Debug.Log($"NexusLite QA runner finished. spec_count={specFiles.Length}");
+            Debug.Log($"NexusLite QA runner finished. spec_count={specFiles.Length}, prefab_count={prefabs.Length}");
         }
     }
 }

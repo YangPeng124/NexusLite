@@ -112,8 +112,11 @@ blocked
 - `unity-prefab-build`
 - `unity-prefab-check`
 - `unity-bootstrap-build`
+- `unity-game-entry-build`
+- `unity-launch-profile-build`
 - `unity-test`
 - `unity-qa`
+- `unity-pipeline`
 
 模块集成默认目标：
 1. 首次进入 Unity 阶段且工作区尚未绑定 Unity 工程时，调度中枢必须询问 Owner 工程名称。
@@ -121,15 +124,24 @@ blocked
 3. 后续模块复用同一个 Unity 工程；若工程存在且验证通过，不重复创建。
 4. 将模块产物同步到配置的 Unity 工程。
 5. 校验 UI 描述和 QA 测试 spec。
-6. 调用已有 Unity 基础设施生成或检查模块 UI prefab。
-7. 生成 Bootstrap 场景用于打开查看面板。
+6. 调用已有 Unity 基础设施生成或检查模块 UI prefab，并按 UI spec 挂载业务 `PanelController`、注入 UI 字段绑定。
+7. 生成或校验单一正式入口 `GameEntry.unity`，并为当前模块生成 `LaunchProfile`。
 8. 执行 Unity 编译、EditMode / PlayMode 或 QA 检查。
 9. 将报告写入 `tasks/unity_*_reports` 和 `tasks/stage_report_table.json`。
+
+推荐由 Unity Agent 执行聚合命令：
+
+```bash
+python3 tools/workflow_runner.py unity-pipeline --module-id <module_id>
+```
+
+`unity-pipeline` 按顺序执行工程确保、模块同步、spec 校验、prefab 构建、prefab 检查、GameEntry 构建、LaunchProfile 生成、编译和 Unity QA。任一步失败时必须停止并记录 `blocked_step`、`blocked_reason` 和已完成步骤；不得把 `unity-sync` 成功视为 Unity 阶段完成。
 
 Unity 阶段边界：
 - Unity Agent 只能调用 `unity/` 中已有基础能力。
 - 普通业务任务不得修改 `unity/`。
 - 如果 `unity/` 现有能力不足，Unity Agent 必须报告阻塞项，等待人类 Owner 明确批准 Unity 基础设施修改任务。
+- 正式运行入口采用单一 `GameEntry.unity` + `LaunchProfile`。业务模块不得生成长期独立 Bootstrap 场景；测试和 QA 通过 profile 指定待测模块、prefab、mock transport 和 QA spec。
 
 ## 8. 美术依赖分级校验
 - hard 强依赖：必须交付才能进入联调。

@@ -89,8 +89,10 @@ NexusLite Console 是本地只读观察面板，用于查看模块进度、契�
 
 调度中枢动作：
 1. 调用 `consistency-check`。
-2. 若通过，调用或提示执行联调。
-3. 联调失败则创建 Bug；联调通过则进入自测。
+2. 若通过，调度中枢创建 Unity 阶段任务，并由 Unity Agent 执行 `unity-pipeline`。
+3. `unity-pipeline` 完成工程确保、模块同步、spec 校验、prefab 构建 / 检查、GameEntry、LaunchProfile、Unity 编译和 Unity QA。
+4. 任一步失败时汇总 `blocked_step` 和 `blocked_reason`，不得把 `unity-sync` 成功视为 Unity 阶段完成。
+5. Unity 阶段通过后再进入联调；联调失败则创建 Bug，联调通过则进入自测。
 
 ### 自测和兼容
 ```text
@@ -165,6 +167,8 @@ NexusLite Console 是本地只读观察面板，用于查看模块进度、契�
 6. Agent 不得主动修改四合一文档、任务表或非授权切片。
 7. 内置 `art-generate` 适合生成 2D UI、按钮、输入框、背景、图标和占位资源；复杂角色动画、Spine、3D 模型不属于第一版生产范围。
 8. 业务模块产出不得修改 `unity/`；该目录是 Unity 新工程模板和流程工具包等基础设施，只能在 Owner 明确提出 Unity 基础设施修改任务时改动。
+9. 客户端模块若需要可点击 UI，客户端 Agent 必须提供业务 Controller 与 Unity `PanelController`。`PanelController` 只负责采集输入、监听按钮、调用业务 Controller 和刷新 UI，不承载核心业务规则。
+10. UI spec 可声明 `controller_type` 与 `bindings`，Unity Agent 负责在 prefab 生成时挂载该 `PanelController` 并注入字段。
 
 ## 业务任务允许改动范围
 普通业务需求默认只允许改动以下范围：

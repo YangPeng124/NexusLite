@@ -22,7 +22,7 @@ format: stage_skill
 阶段目标：
 1. 执行 Unity 编译检查。
 2. 执行 EditMode / PlayMode 测试。
-3. 后续读取 QA UI 测试 spec 并执行 UI 点击测试。
+3. 读取 QA UI 测试 spec，并基于 GameEntry + LaunchProfile 执行 Unity QA。
 4. 收集 Unity Console / batchmode 日志，输出验证报告。
 
 可执行命令：
@@ -30,6 +30,7 @@ format: stage_skill
 - `python3 tools/workflow_runner.py unity-test --module-id <module_id> --mode editmode`
 - `python3 tools/workflow_runner.py unity-test --module-id <module_id> --mode playmode`
 - `python3 tools/workflow_runner.py unity-qa --module-id <module_id>`
+- `python3 tools/workflow_runner.py unity-pipeline --module-id <module_id>`
 
 允许单步：
 - `mode=compile`：只做编译检查。

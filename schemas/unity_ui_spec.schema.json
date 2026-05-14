@@ -6,6 +6,8 @@
     "prefab_name": "string",
     "target_path": "string",
     "binder": "string",
+    "controller_type": "string",
+    "entry_ui": "string",
     "auto_demo_controller": "boolean",
     "canvas": "object",
     "nodes": "array",

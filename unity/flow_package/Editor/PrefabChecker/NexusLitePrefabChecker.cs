@@ -1,4 +1,5 @@
 using System.IO;
+using NexusLite.Workflow.Runtime.UI;
 using UnityEditor;
 using UnityEngine;
 
@@ -19,9 +20,32 @@ namespace NexusLite.Workflow.Editor.PrefabChecker
                 {
                     throw new FileLoadException($"Prefab failed to load: {prefabFile}");
                 }
+                CheckBindings(prefab, prefabFile);
             }
 
             Debug.Log($"NexusLite prefab check passed. prefab_count={prefabFiles.Length}");
+        }
+
+        private static void CheckBindings(GameObject prefab, string prefabFile)
+        {
+            var binding = prefab.GetComponent<NexusLiteUiBinding>();
+            if (binding == null)
+            {
+                throw new InvalidDataException($"Prefab missing NexusLiteUiBinding: {prefabFile}");
+            }
+
+            foreach (var entry in binding.Entries)
+            {
+                if (string.IsNullOrWhiteSpace(entry.field) || string.IsNullOrWhiteSpace(entry.path))
+                {
+                    throw new InvalidDataException($"Prefab has empty binding entry: {prefabFile}");
+                }
+                var target = prefab.transform.Find(entry.path);
+                if (target == null)
+                {
+                    throw new InvalidDataException($"Prefab binding path not found: {prefabFile} -> {entry.path}");
+                }
+            }
         }
     }
 }

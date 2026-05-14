@@ -45,8 +45,11 @@ format: stage_dispatch_skill
 - `python3 tools/workflow_runner.py unity-prefab-build --module-id <module_id>`
 - `python3 tools/workflow_runner.py unity-prefab-check --module-id <module_id>`
 - `python3 tools/workflow_runner.py unity-bootstrap-build --module-id <module_id>`
+- `python3 tools/workflow_runner.py unity-game-entry-build --module-id <module_id>`
+- `python3 tools/workflow_runner.py unity-launch-profile-build --module-id <module_id>`
 - `python3 tools/workflow_runner.py unity-test --module-id <module_id> --mode <mode>`
 - `python3 tools/workflow_runner.py unity-qa --module-id <module_id>`
+- `python3 tools/workflow_runner.py unity-pipeline --module-id <module_id>`
 
 工程准备规则：
 - 一个 NexusLite 工作区只绑定一个 Unity 工程。
@@ -54,3 +57,8 @@ format: stage_dispatch_skill
 - 首次进入 Unity 阶段时，若工作区尚未绑定工程，必须先询问 Owner 工程名称；未获得工程名称前不得自动创建工程。
 - 获得工程名称后，按 `unity/template_project` 创建工程、引用 `unity/flow_package`、创建必需输出目录，并写入 `tasks/project_table.json`。
 - 后续模块若工程存在且验证通过，不重复创建。
+
+Unity 阶段自动推进规则：
+- 模块通过 `consistency-check` 后，调度中枢应优先分发 Unity Agent 执行 `unity-pipeline`。
+- `unity-pipeline` 成功前不得把 `unity-sync` 成功视为 Unity 阶段完成。
+- 若 pipeline 返回 `blocked_step`，调度中枢必须向 Owner 汇报阻塞步骤、原因和下一步，不得继续联调。

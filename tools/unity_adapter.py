@@ -684,6 +684,66 @@ def build_bootstrap_scene(module_id, config_path=None):
     )
 
 
+def build_game_entry(module_id, config_path=None):
+    return run_unity_check(
+        module_id,
+        mode="game_entry_build",
+        config_path=config_path,
+        execute_method="NexusLite.Workflow.Editor.GameEntry.NexusLiteGameEntryBuilder.Build",
+    )
+
+
+def build_launch_profile(module_id, config_path=None):
+    config = load_unity_config(config_path)
+    project_path = unity_project_path(config)
+    profile_root = project_path / "Assets" / "Game" / "LaunchProfiles"
+    profile_root.mkdir(parents=True, exist_ok=True)
+
+    ui_specs = sorted((ROOT / "src" / "unity_client" / module_id / "UI").rglob("*.ui.json"))
+    entry_ui = f"ui/{module_id}/panel"
+    prefab_name = f"{module_id}_Panel"
+    if ui_specs:
+        try:
+            spec = json.loads(ui_specs[0].read_text(encoding="utf-8"))
+            entry_ui = spec.get("entry_ui") or entry_ui
+            prefab_name = spec.get("prefab_name") or prefab_name
+        except json.JSONDecodeError:
+            pass
+
+    profile = {
+        "module_id": module_id,
+        "entry_ui": entry_ui,
+        "prefab_path": f"Assets/Game/UI/{module_id}/{prefab_name}.prefab",
+        "transport": "mock",
+        "qa_spec": f"Assets/Game/Tests/{module_id}/{module_id}.ui_test.json",
+        "run_qa_on_start": True,
+    }
+    profile_path = profile_root / f"{module_id}.qa.json"
+    current_path = profile_root / "current.json"
+    profile_path.write_text(json.dumps(profile, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    current_path.write_text(json.dumps(profile, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+    result = {
+        "ok": True,
+        "module_id": module_id,
+        "profile_path": str(profile_path),
+        "current_profile_path": str(current_path),
+        "profile": profile,
+    }
+    result = write_report("unity_check_reports", f"{module_id}_launch_profile", result)
+    record_stage_report(
+        "unity",
+        "module_integrate",
+        "passed",
+        report_path_value=result.get("report_path", ""),
+        module_id=module_id,
+        artifact_path=str(profile_path),
+        summary="Unity launch profile generated",
+        detail=result,
+    )
+    return result
+
+
 def run_unity_qa(module_id, config_path=None):
     return run_unity_check(
         module_id,
@@ -738,11 +798,11 @@ def validate_unity_specs(module_id):
             checked.append(str(path))
             errors.extend(validate_spec_file(path, "unity_qa_spec.schema.json"))
     result = {
-        "ok": not errors,
+        "ok": not errors and len(checked) > 0,
         "module_id": module_id,
         "checked_count": len(checked),
         "checked_files": checked,
-        "errors": errors,
+        "errors": errors if checked else ["unity spec missing; create UI or QA specs before Unity integration"],
     }
     result = write_report("unity_spec_reports", module_id, result)
     record_stage_report(
@@ -755,3 +815,59 @@ def validate_unity_specs(module_id):
         detail=result,
     )
     return result
+
+
+def unity_pipeline(module_id, config_path=None):
+    steps = [
+        ("unity-project-ensure", lambda: ensure_unity_project(config_path=config_path)),
+        ("unity-sync", lambda: sync_unity_module(module_id, config_path=config_path)),
+        ("unity-spec-validate", lambda: validate_unity_specs(module_id)),
+        ("unity-prefab-build", lambda: build_prefabs(module_id, config_path=config_path)),
+        ("unity-prefab-check", lambda: check_prefabs(module_id, config_path=config_path)),
+        ("unity-game-entry-build", lambda: build_game_entry(module_id, config_path=config_path)),
+        ("unity-launch-profile-build", lambda: build_launch_profile(module_id, config_path=config_path)),
+        ("unity-test-compile", lambda: run_unity_check(module_id, mode="compile", config_path=config_path)),
+        ("unity-qa", lambda: run_unity_qa(module_id, config_path=config_path)),
+    ]
+    results = []
+    for step_name, runner in steps:
+        result = runner()
+        results.append({"step": step_name, "ok": bool(result.get("ok")), "result": result})
+        if not result.get("ok"):
+            pipeline_result = {
+                "ok": False,
+                "module_id": module_id,
+                "blocked_step": step_name,
+                "blocked_reason": result.get("reason") or result.get("errors") or "step failed",
+                "steps": results,
+            }
+            pipeline_result = write_report("unity_check_reports", f"{module_id}_pipeline", pipeline_result)
+            record_stage_report(
+                "unity",
+                "unity_pipeline",
+                "failed",
+                report_path_value=pipeline_result.get("report_path", ""),
+                module_id=module_id,
+                summary=f"Unity pipeline blocked at {step_name}",
+                detail=pipeline_result,
+            )
+            return pipeline_result
+
+    pipeline_result = {
+        "ok": True,
+        "module_id": module_id,
+        "blocked_step": "",
+        "blocked_reason": "",
+        "steps": results,
+    }
+    pipeline_result = write_report("unity_check_reports", f"{module_id}_pipeline", pipeline_result)
+    record_stage_report(
+        "unity",
+        "unity_pipeline",
+        "passed",
+        report_path_value=pipeline_result.get("report_path", ""),
+        module_id=module_id,
+        summary="Unity pipeline passed",
+        detail=pipeline_result,
+    )
+    return pipeline_result

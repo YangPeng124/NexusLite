@@ -2,6 +2,8 @@
 
 这是一个可复制的本地多 Agent 工作流骨架，面向“一人 Owner/Scheduler + 多个 AI Agent”开发小型 2D 联网游戏。它保留四合一文档、权限切片、角色分工、联调、测试、兼容和归档门禁；弱化四方审批，改用契约抽取、版本绑定、Agent 输出声明和一致性检查来保证多 Agent 产出一致。
 
+默认开发路径不使用旧四方评审入口。`review` / `review-check` 仅作为高风险人工评审辅助命令保留；旧的 `create-dev` 入口已废弃，正式 Agent 任务必须使用 `agent-task-create` 创建。
+
 ## 快速启动
 
 日常使用优先阅读 [CHAT_WORKFLOW.md](CHAT_WORKFLOW.md)。人类通过聊天提出需求、确认定稿和裁决风险；Python CLI 是调度中枢内部执行工具。
@@ -29,6 +31,7 @@ python3 tools/workflow_runner.py reset --with-outputs --clean-cache
 
 # 查看模块状态
 python3 tools/workflow_runner.py status --module-id account_register
+python3 tools/workflow_runner.py resume --module-id account_register --update-checkpoint
 
 # 契约抽取与多 Agent 任务
 python3 tools/workflow_runner.py contract-list --module-id account_register
@@ -68,6 +71,8 @@ python3 tools/workflow_runner.py unity-qa --module-id account_register
 python3 tools/workflow_runner.py unity-pipeline --module-id account_register
 ```
 
+高风险模块如需人工评审，可使用 `review` / `review-check` 记录评审意见；评审通过后仍回到 `contract-extract` 和 `agent-task-create`。不要使用 `create-dev` 创建开发任务。
+
 真实开发默认不允许假产物路径。仅做纯流程冒烟时，可以在 `agent-output-submit` 使用 `--allow-missing-output`，但这不应用于实际模块归档。
 
 `unity-sync` 会在同步模块前自动执行 `unity-project-ensure`。若工作区尚未绑定 Unity 工程，调度中枢必须先询问 Owner 工程名称，再用 `unity-project-ensure --project-name <name>` 按 `unity/template_project` 创建工程、引用 `unity/flow_package`、创建必需输出目录，并在 `tasks/project_table.json`、`tasks/unity_project_reports` 和 `tasks/stage_report_table.json` 中记录结果。
@@ -81,6 +86,22 @@ Console 是本地只读工作流看板，用于查看模块进度、契约完成
 ```bash
 python3 console/server/app.py
 ```
+
+## 新聊天继续模块
+
+新聊天不依赖上一轮聊天历史。继续模块时使用：
+
+```text
+继续模块 account_register，自动推进到下一个需要我确认的节点。
+```
+
+调度中枢会调用：
+
+```bash
+python3 tools/workflow_runner.py resume --module-id account_register --update-checkpoint
+```
+
+`resume` 会输出当前状态、契约完成度、Agent 任务、未关闭 Bug、最新阶段报告和下一步建议，并更新 `tasks/checkpoints/<module_id>.md`。checkpoint 是人类可读交接摘要，`reset` 会清空它。
 
 然后打开：
 

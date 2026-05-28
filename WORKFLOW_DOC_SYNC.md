@@ -58,6 +58,17 @@
 - 相关 Agent 技能文件
 - `DIRECTORY_TREE.txt`
 
+### 5.1 修改新聊天恢复、checkpoint 或上下文交接规则
+必须检查并按需更新：
+- `AGENTS.md`
+- `PLAN.md`
+- `CHAT_WORKFLOW.md`
+- `DIRECTORY_TREE.txt`
+- `README.md`
+- `tools/workflow_runner.py`
+- `init_db.py`
+- `skills/scheduler/*`
+
 ### 6. 新增或删除 Agent 技能目录
 必须检查并按需更新：
 - `AGENTS.md`

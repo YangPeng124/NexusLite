@@ -56,6 +56,7 @@ RUNTIME_DIRS = [
     "docs/draft",
     "docs/final",
     "tasks/slices",
+    "tasks/checkpoints",
     "tasks/test_cases",
     "tasks/unity_test_specs",
     "tasks/unity_project_reports",
@@ -87,6 +88,9 @@ FLOW_STATUS = {
     "sliced",
     "contracted",
     "developing",
+    "reviewing",
+    "review_passed",
+    "review_conditional",
     "linkage_ready",
     "linkage_failed",
     "linked",
@@ -184,6 +188,329 @@ def replace_module_row(module_id, updates):
     return updates
 
 
+def checkpoint_path(module_id):
+    return ROOT / "tasks" / "checkpoints" / f"{module_id}.md"
+
+
+def open_bugs(module_id):
+    return [
+        row
+        for row in load_table("bug_table")
+        if row.get("module_id") == module_id and row.get("status") not in {"fixed", "closed"}
+    ]
+
+
+def pending_tasks(module_id):
+    return [task for task in current_tasks(module_id) if task.get("status") not in {"done", "cancelled", "stale"}]
+
+
+def contract_summary(module_id):
+    contracts = current_contracts(module_id)
+    done = [item for item in contracts if item.get("status") == "done"]
+    pending = [item for item in contracts if item.get("status") != "done"]
+    by_type = {}
+    for item in contracts:
+        ctype = item.get("contract_type", "unknown")
+        by_type.setdefault(ctype, {"total": 0, "done": 0, "pending": 0})
+        by_type[ctype]["total"] += 1
+        if item.get("status") == "done":
+            by_type[ctype]["done"] += 1
+        else:
+            by_type[ctype]["pending"] += 1
+    return {
+        "total": len(contracts),
+        "done": len(done),
+        "pending": len(pending),
+        "pending_ids": [item.get("contract_id") for item in pending],
+        "by_type": by_type,
+    }
+
+
+def task_summary(module_id):
+    tasks = current_tasks(module_id)
+    return {
+        "total": len(tasks),
+        "pending": [
+            {
+                "task_id": task.get("task_id"),
+                "agent": task.get("agent"),
+                "task_type": task.get("task_type"),
+                "status": task.get("status"),
+                "contract_ids": task.get("contract_ids", []),
+            }
+            for task in tasks
+            if task.get("status") not in {"done", "cancelled", "stale"}
+        ],
+        "done": len([task for task in tasks if task.get("status") == "done"]),
+    }
+
+
+def next_action_for_status(module_id):
+    row = require_module(module_id)
+    status = row.get("current_status")
+    contracts = contract_summary(module_id)
+    tasks = task_summary(module_id)
+    bugs = bug_summary(module_id)
+
+    if status == "drafting":
+        return {
+            "type": "owner_confirm_or_edit_draft",
+            "command": "",
+            "need_owner_confirm": True,
+            "reason": "draft is not finalized",
+        }
+    if status == "sliced":
+        return {
+            "type": "contract-extract",
+            "command": f"python3 tools/workflow_runner.py contract-extract --module-id {module_id}",
+            "need_owner_confirm": False,
+            "reason": "final document is sliced and contracts have not been extracted",
+        }
+    if status in {"review_passed", "review_conditional"}:
+        if contracts["total"]:
+            return {
+                "type": "agent-task-create",
+                "command": f"python3 tools/workflow_runner.py agent-task-create --module-id {module_id}",
+                "need_owner_confirm": False,
+                "reason": "optional high-risk review is complete and contracts already exist",
+            }
+        return {
+            "type": "contract-extract",
+            "command": f"python3 tools/workflow_runner.py contract-extract --module-id {module_id}",
+            "need_owner_confirm": False,
+            "reason": "optional high-risk review is complete; return to the contract-driven main path",
+        }
+    if status == "reviewing":
+        return {
+            "type": "manual_review",
+            "command": f"python3 tools/workflow_runner.py review-check --module-id {module_id}",
+            "need_owner_confirm": True,
+            "reason": "optional high-risk manual review is still incomplete",
+        }
+    if status == "contracted":
+        return {
+            "type": "agent-task-create",
+            "command": f"python3 tools/workflow_runner.py agent-task-create --module-id {module_id}",
+            "need_owner_confirm": False,
+            "reason": "contracts are extracted and Agent tasks need to be created",
+        }
+    if status == "developing":
+        if contracts["total"] == 0:
+            return {
+                "type": "contract-extract",
+                "command": f"python3 tools/workflow_runner.py contract-extract --module-id {module_id}",
+                "need_owner_confirm": False,
+                "reason": "module is developing but no contracts exist; return to contract extraction",
+            }
+        if not tasks["total"]:
+            return {
+                "type": "agent-task-create",
+                "command": f"python3 tools/workflow_runner.py agent-task-create --module-id {module_id}",
+                "need_owner_confirm": False,
+                "reason": "module is developing but no Agent tasks exist",
+            }
+        if contracts["pending"] == 0:
+            return {
+                "type": "consistency-check",
+                "command": f"python3 tools/workflow_runner.py consistency-check --module-id {module_id}",
+                "need_owner_confirm": False,
+                "reason": "all current contracts are marked done",
+            }
+        return {
+            "type": "agent_outputs_pending",
+            "command": "",
+            "need_owner_confirm": False,
+            "reason": "Agent outputs are still required before consistency-check",
+        }
+    if status == "linkage_ready":
+        return {
+            "type": "unity-pipeline",
+            "command": f"python3 tools/workflow_runner.py unity-pipeline --module-id {module_id}",
+            "need_owner_confirm": False,
+            "reason": "consistency-check passed and Unity integration can run",
+        }
+    if status == "linkage_failed":
+        return {
+            "type": "fix_linkage_bugs",
+            "command": f"python3 tools/workflow_runner.py bug-summary --module-id {module_id}",
+            "need_owner_confirm": False,
+            "reason": "linkage failed; fix open bugs and resubmit affected outputs",
+        }
+    if status == "linked":
+        return {
+            "type": "self-test",
+            "command": f"python3 tools/workflow_runner.py self-test --module-id {module_id} --pass-result <true|false>",
+            "need_owner_confirm": True,
+            "reason": "linkage passed and test result must be declared",
+        }
+    if status == "qa_failed":
+        return {
+            "type": "fix_qa_bugs",
+            "command": f"python3 tools/workflow_runner.py bug-summary --module-id {module_id}",
+            "need_owner_confirm": False,
+            "reason": "QA failed; fix open bugs and rerun QA",
+        }
+    if status == "qa_passed":
+        return {
+            "type": "compat",
+            "command": f"python3 tools/workflow_runner.py compat --module-id {module_id}",
+            "need_owner_confirm": False,
+            "reason": "QA passed and compatibility check is required before archive",
+        }
+    if status == "compat_failed":
+        return {
+            "type": "fix_compat",
+            "command": "",
+            "need_owner_confirm": False,
+            "reason": "compatibility check failed; fix break changes and rerun compat",
+        }
+    if status == "compat_passed":
+        return {
+            "type": "archive",
+            "command": f"python3 tools/workflow_runner.py archive --module-id {module_id} --version {row.get('version', 'v1')}",
+            "need_owner_confirm": True,
+            "reason": "compatibility passed; archive requires Owner confirmation",
+        }
+    if status == "archived":
+        return {
+            "type": "done",
+            "command": "",
+            "need_owner_confirm": False,
+            "reason": "module is archived",
+        }
+    if status == "blocked":
+        return {
+            "type": "owner_decision",
+            "command": "",
+            "need_owner_confirm": True,
+            "reason": "module is blocked and requires Owner decision",
+        }
+    return {
+        "type": "inspect",
+        "command": f"python3 tools/workflow_runner.py status --module-id {module_id}",
+        "need_owner_confirm": False,
+        "reason": f"unknown status: {status}",
+    }
+
+
+def resume_context(module_id):
+    row = require_module(module_id)
+    contracts = contract_summary(module_id)
+    tasks = task_summary(module_id)
+    bugs = open_bugs(module_id)
+    reports = latest_stage_reports(module_id, limit=5)
+    assets = check_asset_with_dependency(module_id)
+    next_action = next_action_for_status(module_id)
+    blocking = []
+    if bugs:
+        blocking.append(f"open_bugs:{len(bugs)}")
+    if not assets["can_linkage"]:
+        blocking.append("hard_assets_not_delivered")
+    if row.get("current_status") in {"blocked", "linkage_failed", "qa_failed", "compat_failed"}:
+        blocking.append(f"status:{row.get('current_status')}")
+    return {
+        "module_id": module_id,
+        "version": row.get("version", ""),
+        "current_status": row.get("current_status", ""),
+        "module": row,
+        "contracts": contracts,
+        "tasks": tasks,
+        "outputs": {"total": len(current_outputs(module_id))},
+        "assets": assets,
+        "open_bugs": [
+            {
+                "bug_id": bug.get("bug_id"),
+                "severity": bug.get("severity"),
+                "assigned_agent": bug.get("assigned_agent"),
+                "status": bug.get("status"),
+                "description": bug.get("description", ""),
+            }
+            for bug in bugs
+        ],
+        "latest_reports": reports,
+        "blocking": blocking,
+        "next_action": next_action,
+        "checkpoint_path": rel(checkpoint_path(module_id)),
+    }
+
+
+def render_checkpoint(context):
+    next_action = context["next_action"]
+    lines = [
+        f"# Checkpoint: {context['module_id']}",
+        "",
+        f"- module_id: {context['module_id']}",
+        f"- version: {context['version']}",
+        f"- current_status: {context['current_status']}",
+        f"- updated_at: {now_ts()}",
+        "",
+        "## Summary",
+        f"- contracts: {context['contracts']['done']}/{context['contracts']['total']} done",
+        f"- agent_tasks: {context['tasks']['done']}/{context['tasks']['total']} done",
+        f"- outputs: {context['outputs']['total']}",
+        f"- open_bugs: {len(context['open_bugs'])}",
+        f"- blocking: {', '.join(context['blocking']) if context['blocking'] else 'none'}",
+        "",
+        "## Pending Contracts",
+    ]
+    pending_ids = context["contracts"]["pending_ids"]
+    if pending_ids:
+        lines.extend([f"- {contract_id}" for contract_id in pending_ids])
+    else:
+        lines.append("- none")
+    lines.extend(["", "## Pending Tasks"])
+    pending_tasks_list = context["tasks"]["pending"]
+    if pending_tasks_list:
+        lines.extend(
+            [
+                f"- {task['agent']}:{task['task_type']} status={task['status']} contracts={','.join(task.get('contract_ids', []))}"
+                for task in pending_tasks_list
+            ]
+        )
+    else:
+        lines.append("- none")
+    lines.extend(["", "## Open Bugs"])
+    if context["open_bugs"]:
+        lines.extend(
+            [
+                f"- {bug['bug_id']} severity={bug['severity']} assigned={bug['assigned_agent']} status={bug['status']}: {bug['description']}"
+                for bug in context["open_bugs"]
+            ]
+        )
+    else:
+        lines.append("- none")
+    lines.extend(
+        [
+            "",
+            "## Next Action",
+            f"- type: {next_action['type']}",
+            f"- command: {next_action['command'] or 'none'}",
+            f"- need_owner_confirm: {next_action['need_owner_confirm']}",
+            f"- reason: {next_action['reason']}",
+            "",
+            "## Resume Prompt",
+            f"继续模块 {context['module_id']}，自动推进到下一个需要我确认的节点。",
+            "",
+        ]
+    )
+    return "\n".join(lines)
+
+
+def update_checkpoint(module_id):
+    context = resume_context(module_id)
+    target = checkpoint_path(module_id)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(render_checkpoint(context), encoding="utf-8")
+    return target
+
+
+def cmd_resume(args):
+    context = resume_context(args.module_id)
+    if args.update_checkpoint:
+        update_checkpoint(args.module_id)
+    print_json(context)
+
+
 def cmd_init(_args):
     init_workspace(verbose=True)
     errors = validate_all_tables()
@@ -219,6 +546,7 @@ def cmd_new_module(args):
     }
     upsert_row("module_task_table", "module_id", row)
     event(module_id, "module_created", {"title": args.title, "draft_path": rel(draft_path)})
+    update_checkpoint(module_id)
     print_json({"module_id": module_id, "draft_path": rel(draft_path), "status": "drafting"})
 
 
@@ -252,6 +580,7 @@ def cmd_finalize(args):
         },
     )
     event(args.module_id, "doc_finalized_and_sliced", {"final_doc_path": rel(final_path), "slice_count": len(slices)})
+    update_checkpoint(args.module_id)
     print_json(
         {
             "ok": True,
@@ -290,6 +619,8 @@ def cmd_review(args):
     )
     save_table("review_table", rows)
     result = check_review_result(args.module_id)
+    result["legacy_manual_review"] = True
+    result["note"] = "review is an optional high-risk manual review path; continue default development with contract-extract and agent-task-create"
     if result["status"] == "通过":
         update_module_status(args.module_id, "review_passed")
     elif result["status"] == "部分通过":
@@ -298,12 +629,15 @@ def cmd_review(args):
         update_module_status(args.module_id, "blocked")
     else:
         update_module_status(args.module_id, "reviewing")
+    update_checkpoint(args.module_id)
     print_json(result)
 
 
 def cmd_review_check(args):
     require_module(args.module_id)
     result = check_review_result(args.module_id)
+    result["legacy_manual_review"] = True
+    result["note"] = "review-check is informational for optional high-risk manual review; it is not required by the default workflow"
     print_json(result)
 
 
@@ -339,7 +673,7 @@ def current_tasks(module_id, agent=None):
 
 def cmd_contract_extract(args):
     row = require_module(args.module_id)
-    require_status(row, {"sliced", "contracted"}, "contract-extract")
+    require_status(row, {"sliced", "contracted", "review_passed", "review_conditional"}, "contract-extract")
     slice_path = row.get("slice_path")
     if not slice_path:
         raise SystemExit(f"module has no slice_path: {args.module_id}")
@@ -361,6 +695,7 @@ def cmd_contract_extract(args):
     save_table("contract_table", rows)
     update_module_status(args.module_id, "contracted")
     event(args.module_id, "contracts_extracted", {"count": len(extracted)})
+    update_checkpoint(args.module_id)
     print_json({"ok": True, "module_id": args.module_id, "contract_count": len(extracted), "status": "contracted"})
 
 
@@ -393,7 +728,7 @@ def contract_ids_for_agent(contracts, agent):
 
 def cmd_agent_task_create(args):
     row = require_module(args.module_id)
-    require_status(row, {"contracted", "developing"}, "agent-task-create")
+    require_status(row, {"contracted", "developing", "review_passed", "review_conditional"}, "agent-task-create")
     contracts = current_contracts(args.module_id)
     if not contracts:
         print_json({"ok": False, "reason": "contracts not extracted"})
@@ -437,6 +772,7 @@ def cmd_agent_task_create(args):
         created.append(task)
     save_table("agent_sub_task", existing)
     update_module_status(args.module_id, "developing")
+    update_checkpoint(args.module_id)
     print_json({"ok": True, "module_id": args.module_id, "created_tasks": created, "status": "developing"})
 
 
@@ -635,6 +971,7 @@ def cmd_agent_output_submit(args):
     save_table("contract_table", contract_rows)
     sync_agent_task_status(args.module_id, args.agent)
     event(args.module_id, "agent_output_submitted", output)
+    update_checkpoint(args.module_id)
     print_json({"ok": True, "output": output})
 
 
@@ -696,6 +1033,7 @@ def cmd_art_generate(args):
     save_table("contract_table", contract_rows)
     sync_agent_task_status(args.module_id, "art")
     event(args.module_id, "art_assets_generated", output)
+    update_checkpoint(args.module_id)
     print_json({"ok": True, "generated": output_files, "output": output})
 
 
@@ -755,47 +1093,26 @@ def cmd_consistency_check(args):
         event(args.module_id, "consistency_passed", result)
     else:
         event(args.module_id, "consistency_failed", result)
+    update_checkpoint(args.module_id)
     print_json(result)
     raise SystemExit(0 if result["ok"] else 1)
 
 
 def cmd_create_dev(args):
-    row = require_module(args.module_id)
-    review = check_review_result(args.module_id)
-    if review["status"] not in {"通过", "部分通过"}:
-        print_json({"ok": False, "reason": "review not passed", "review": review})
-        raise SystemExit(1)
-    locked = lock_module(args.module_id, owner="scheduler", task_id=f"dev:{args.module_id}")
-    if not locked:
-        raise SystemExit(f"module is locked: {args.module_id}")
-
-    existing = load_table("agent_sub_task")
-    active_key = {(item.get("module_id"), item.get("agent"), item.get("task_type")) for item in existing}
-    created = []
-    for agent, task_type in [
-        ("client", "business_dev"),
-        ("art", "asset_produce"),
-        ("server", "server_business_dev"),
-        ("qa", "test_case_write"),
-    ]:
-        key = (args.module_id, agent, task_type)
-        if key in active_key:
-            continue
-        task = {
-            "task_id": str(uuid.uuid4())[:8],
-            "module_id": args.module_id,
-            "agent": agent,
-            "task_type": task_type,
-            "status": "pending",
-            "priority": args.priority or row.get("priority", "P1"),
-            "created_at": now_ts(),
-            "updated_at": now_ts(),
+    require_module(args.module_id)
+    print_json(
+        {
+            "ok": False,
+            "deprecated": True,
+            "command": "create-dev",
+            "reason": "create-dev belongs to the legacy review-driven path and creates tasks without version/slice/contract bindings",
+            "use_instead": [
+                "python3 tools/workflow_runner.py contract-extract --module-id <module_id>",
+                "python3 tools/workflow_runner.py agent-task-create --module-id <module_id> --priority <P0|P1|P2>",
+            ],
         }
-        existing.append(task)
-        created.append(task)
-    save_table("agent_sub_task", existing)
-    update_module_status(args.module_id, "developing")
-    print_json({"ok": True, "module_id": args.module_id, "created_tasks": created, "status": "developing"})
+    )
+    raise SystemExit(1)
 
 
 def cmd_asset_submit(args):
@@ -827,6 +1144,7 @@ def cmd_asset_submit(args):
         }
     )
     save_table("asset_status_table", rows)
+    update_checkpoint(args.module_id)
     print_json(check_asset_with_dependency(args.module_id))
 
 
@@ -845,11 +1163,13 @@ def cmd_linkage(args):
             print_json({"ok": False, "reason": "hard assets not delivered", "asset": asset})
             raise SystemExit(1)
         update_module_status(args.module_id, "linked")
+        update_checkpoint(args.module_id)
         print_json({"ok": True, "status": "linked", "asset": asset})
     else:
         require_status(row, {"linkage_ready", "linked", "linkage_failed"}, "linkage")
         bug_id = create_bug(args.module_id, args.error or "联调失败", args.assigned_agent, "serious")
         update_module_status(args.module_id, "linkage_failed")
+        update_checkpoint(args.module_id)
         print_json({"ok": False, "status": "linkage_failed", "bug_id": bug_id})
 
 
@@ -858,6 +1178,7 @@ def cmd_bug_create(args):
     if args.severity not in BUG_SEVERITY:
         raise SystemExit(f"--severity must be one of: {', '.join(sorted(BUG_SEVERITY))}")
     bug_id = create_bug(args.module_id, args.desc, args.assigned_agent, args.severity)
+    update_checkpoint(args.module_id)
     print_json({"bug_id": bug_id})
 
 
@@ -876,6 +1197,8 @@ def cmd_bug_fix(args):
         raise SystemExit(f"bug not found: {args.bug_id}")
     save_table("bug_table", rows)
     event(module_id, "bug_fixed", {"bug_id": args.bug_id})
+    if module_id:
+        update_checkpoint(module_id)
     print_json({"ok": True, "bug_id": args.bug_id, "status": "fixed"})
 
 
@@ -903,14 +1226,17 @@ def cmd_qa(args):
         bugs = bug_summary(args.module_id)
         if bugs["summary"].get("fatal", 0) or bugs["summary"].get("serious", 0):
             update_module_status(args.module_id, "qa_failed")
+            update_checkpoint(args.module_id)
             print_json({"ok": False, "reason": "fatal/serious bugs still open", "bugs": bugs})
             raise SystemExit(1)
         update_module_status(args.module_id, "qa_passed")
+        update_checkpoint(args.module_id)
         print_json({"ok": True, "status": "qa_passed", "comment": args.comment})
     else:
         update_module_status(args.module_id, "qa_failed")
         if args.comment:
             create_bug(args.module_id, args.comment, "client", "normal")
+        update_checkpoint(args.module_id)
         print_json({"ok": False, "status": "qa_failed"})
 
 
@@ -948,6 +1274,7 @@ def cmd_compat(args):
     save_table("compat_check_table", rows)
     mark_agent_tasks(args.module_id, "compat", "done" if compatible else "failed")
     update_module_status(args.module_id, "compat_passed" if compatible else "compat_failed")
+    update_checkpoint(args.module_id)
     print_json(item)
 
 
@@ -1005,6 +1332,7 @@ def cmd_archive(args):
 
     set_module_archived_version(args.module_id, args.version)
     unlock_module(args.module_id)
+    update_checkpoint(args.module_id)
     print_json({"ok": True, "module_id": args.module_id, "version": args.version, "last_version": get_last_archived_version(args.module_id)})
 
 
@@ -1041,6 +1369,7 @@ def cmd_unity_sync(args):
     require_module(args.module_id)
     result = sync_unity_module(args.module_id, config_path=args.config)
     event(args.module_id, "unity_sync_finished", result)
+    update_checkpoint(args.module_id)
     print_json(result)
     raise SystemExit(0 if result.get("ok") else 1)
 
@@ -1054,6 +1383,7 @@ def cmd_unity_test(args):
         execute_method=args.execute_method,
     )
     event(args.module_id, "unity_check_finished", result)
+    update_checkpoint(args.module_id)
     print_json(result)
     raise SystemExit(0 if result.get("ok") else 1)
 
@@ -1076,6 +1406,7 @@ def cmd_unity_prefab_build(args):
     require_module(args.module_id)
     result = build_prefabs(args.module_id, config_path=args.config)
     event(args.module_id, "unity_prefab_build_finished", result)
+    update_checkpoint(args.module_id)
     print_json(result)
     raise SystemExit(0 if result.get("ok") else 1)
 
@@ -1084,6 +1415,7 @@ def cmd_unity_prefab_check(args):
     require_module(args.module_id)
     result = check_prefabs(args.module_id, config_path=args.config)
     event(args.module_id, "unity_prefab_check_finished", result)
+    update_checkpoint(args.module_id)
     print_json(result)
     raise SystemExit(0 if result.get("ok") else 1)
 
@@ -1092,6 +1424,7 @@ def cmd_unity_bootstrap_build(args):
     require_module(args.module_id)
     result = build_bootstrap_scene(args.module_id, config_path=args.config)
     event(args.module_id, "unity_bootstrap_build_finished", result)
+    update_checkpoint(args.module_id)
     print_json(result)
     raise SystemExit(0 if result.get("ok") else 1)
 
@@ -1100,6 +1433,7 @@ def cmd_unity_game_entry_build(args):
     require_module(args.module_id)
     result = build_game_entry(args.module_id, config_path=args.config)
     event(args.module_id, "unity_game_entry_build_finished", result)
+    update_checkpoint(args.module_id)
     print_json(result)
     raise SystemExit(0 if result.get("ok") else 1)
 
@@ -1108,6 +1442,7 @@ def cmd_unity_launch_profile_build(args):
     require_module(args.module_id)
     result = build_launch_profile(args.module_id, config_path=args.config)
     event(args.module_id, "unity_launch_profile_build_finished", result)
+    update_checkpoint(args.module_id)
     print_json(result)
     raise SystemExit(0 if result.get("ok") else 1)
 
@@ -1116,6 +1451,7 @@ def cmd_unity_spec_validate(args):
     require_module(args.module_id)
     result = validate_unity_specs(args.module_id)
     event(args.module_id, "unity_spec_validate_finished", result)
+    update_checkpoint(args.module_id)
     print_json(result)
     raise SystemExit(0 if result.get("ok") else 1)
 
@@ -1124,6 +1460,7 @@ def cmd_unity_qa(args):
     require_module(args.module_id)
     result = run_unity_qa(args.module_id, config_path=args.config)
     event(args.module_id, "unity_qa_finished", result)
+    update_checkpoint(args.module_id)
     print_json(result)
     raise SystemExit(0 if result.get("ok") else 1)
 
@@ -1145,6 +1482,7 @@ def cmd_unity_pipeline(args):
     require_module(args.module_id)
     result = unity_pipeline(args.module_id, config_path=args.config)
     event(args.module_id, "unity_pipeline_finished", result)
+    update_checkpoint(args.module_id)
     print_json(result)
     raise SystemExit(0 if result.get("ok") else 1)
 
@@ -1259,14 +1597,14 @@ def build_parser():
     read_slice.add_argument("--agent", required=True)
     read_slice.set_defaults(func=cmd_read_slice)
 
-    review = sub.add_parser("review")
+    review = sub.add_parser("review", help="optional high-risk manual review path; not required by the default workflow")
     review.add_argument("--module-id", required=True)
     review.add_argument("--agent", required=True)
     review.add_argument("--status", required=True)
     review.add_argument("--comment", default="")
     review.set_defaults(func=cmd_review)
 
-    review_check = sub.add_parser("review-check")
+    review_check = sub.add_parser("review-check", help="inspect optional high-risk manual review status")
     review_check.add_argument("--module-id", required=True)
     review_check.set_defaults(func=cmd_review_check)
 
@@ -1305,7 +1643,7 @@ def build_parser():
     consistency.add_argument("--module-id", required=True)
     consistency.set_defaults(func=cmd_consistency_check)
 
-    create_dev = sub.add_parser("create-dev")
+    create_dev = sub.add_parser("create-dev", help="deprecated legacy entry; use agent-task-create")
     create_dev.add_argument("--module-id", required=True)
     create_dev.add_argument("--priority", default="P1", choices=["P0", "P1", "P2"])
     create_dev.set_defaults(func=cmd_create_dev)
@@ -1374,6 +1712,11 @@ def build_parser():
     status = sub.add_parser("status")
     status.add_argument("--module-id", required=True)
     status.set_defaults(func=cmd_status)
+
+    resume = sub.add_parser("resume", help="recover compact module context and recommended next action")
+    resume.add_argument("--module-id", required=True)
+    resume.add_argument("--update-checkpoint", action="store_true")
+    resume.set_defaults(func=cmd_resume)
 
     validate = sub.add_parser("validate")
     validate.set_defaults(func=cmd_validate)

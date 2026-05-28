@@ -25,3 +25,5 @@
 - [dispatch_unity_stage](21_dispatch_unity_stage.md)
 - [dispatch_build_stage](22_dispatch_build_stage.md)
 - [dispatch_compat_stage](23_dispatch_compat_stage.md)
+- [resume_module](24_resume_module.md)
+- [update_checkpoint](25_update_checkpoint.md)

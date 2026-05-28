@@ -11,6 +11,7 @@ DIR_LIST = [
     "docs/template",
     "tasks",
     "tasks/slices",
+    "tasks/checkpoints",
     "tasks/unity_test_specs",
     "tasks/unity_project_reports",
     "tasks/unity_sync_reports",

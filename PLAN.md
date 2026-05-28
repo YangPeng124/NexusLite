@@ -5,6 +5,8 @@
 
 `console/` 提供本地只读 NexusLite Console，用于观察模块进度、产出、Bug、资源、阶段报告和归档门禁。Console 不属于状态机推进入口，不替代聊天调度层或 `tools/workflow_runner.py`。
 
+新聊天承接流程使用 `resume` 和 `tasks/checkpoints/<module_id>.md`。模块生命周期仍由主状态机控制；聊天会话只是执行入口，可以在 checkpoint 边界切换。
+
 ## 流程总顺序
 人类发起需求 → 策划草稿 → 范围自检 → 人类确认 → 定稿与切片 → 契约抽取 → 多 Agent 任务创建 → Agent 输出提交 → 一致性检查 → Unity 模块集成 → 联调 → 自测 / QA → Bug 闭环 → 兼容性检查 → 模块归档 → 复盘沉淀
 
@@ -31,7 +33,9 @@ blocked
 - `finalized` 是文档定稿过程中的短暂状态，`finalize` 命令会立即切片并最终进入 `sliced`。
 - 一致性检查通过后直接进入 `linkage_ready`，当前不使用独立的 `consistent` 状态。
 - 当前 `self-test` / `qa` 从 `linked` 直接进入 `qa_passed` 或 `qa_failed`，当前不使用独立的 `qa_testing` 状态。
-- `reviewing`、`review_passed`、`review_conditional` 属于旧评审路径遗留状态；默认工作流不走四方正式审批，仅在高风险模块由人类强制开启人工评审时参考。
+- `reviewing`、`review_passed`、`review_conditional` 属于旧评审路径兼容状态；默认工作流不走四方正式审批，仅在高风险模块由人类强制开启人工评审时参考。
+- `review` / `review-check` 只保留为高风险人工评审辅助入口，不是默认开发门禁；评审通过后仍必须回到 `contract-extract` → `agent-task-create` 主路径。
+- `create-dev` 属于旧评审驱动开发入口，已废弃，不得用于创建正式 Agent 任务；正式任务必须由 `agent-task-create` 创建并绑定 version / slice_ids / contract_ids。
 
 ## 1. 草稿迭代阶段
 - 人类提出需求，调度中枢生成 `module_id`、标题和需求摘要。
@@ -72,6 +76,7 @@ blocked
   - qa：测试用例和验收
   - compat：兼容检查准备
 - 模块状态进入 `developing`。
+- 旧命令 `create-dev` 不得用于本阶段；它不满足当前契约绑定要求，仅作为 CLI 兼容提示保留。
 
 ## 5. Agent 产出提交
 - Agent 只能读取调度中枢提供的授权切片。
@@ -183,7 +188,20 @@ Unity 阶段边界：
 - 每个模块归档后，应记录 Agent 输出质量、失败提示词、缺失契约、过重步骤和需要自动化的检查。
 - 当前复盘是流程要求；是否自动写入 `retrospective_table` 取决于后续工具实现。
 
-## 14. 基础设施保护边界
+## 14. 新聊天恢复与上下文边界
+- 新聊天继续模块时，推荐使用：
+
+```bash
+python3 tools/workflow_runner.py resume --module-id <module_id> --update-checkpoint
+```
+
+- `resume` 输出当前状态、契约完成度、Agent 任务、未关闭 Bug、最新阶段报告、阻塞项和下一步建议。
+- checkpoint 写入 `tasks/checkpoints/<module_id>.md`，作为人类可读交接摘要。
+- 调度中枢收到“继续模块 <module_id>”时，应读取入口工作流文档、执行 `resume`，再按当前阶段读取必要技能和产物。
+- 只允许在阶段完成、状态已落表且 checkpoint 已更新后建议切换新聊天；不得在文档生成、产出提交、Unity pipeline、Bug 修复或归档执行中途提示切换。
+- 当前版本 `resume` 只恢复上下文并给出下一步建议，不自动推进流程；自动推进必须由聊天调度层按确认点规则执行。
+
+## 15. 基础设施保护边界
 普通业务需求默认只允许改动：
 - `docs/draft`、`docs/final` 中对应模块文档
 - `tasks` 中对应模块流程表、切片、报告和测试规格
@@ -200,12 +218,13 @@ Unity 阶段边界：
 
 只有人类 Owner 明确提出对应基础设施修改任务时，Agent 才能改动上述基础设施目录。基础设施修改任务必须独立处理，不得混入普通业务模块开发。
 
-## 15. Build 阶段现状
+## 16. Build 阶段现状
 - Build Agent 角色和技能目录已经存在。
 - 当前 `workflow_runner.py` 尚未提供独立 build 命令。
 - 因此 Build 阶段属于规划中的后续扩展，不能作为当前归档门禁的已实现自动步骤。
 
-## 16. Reset 清理范围
+## 17. Reset 清理范围
 - `reset` 会清空流程表、`docs/draft`、`docs/final`、`tasks/slices`、`tasks/test_cases`、Unity 测试规格、Unity 阶段报告、锁文件和 `config/unity_project.json` 中的 `unity_project_path`。
+- `reset` 同时清空 `tasks/checkpoints`，避免旧聊天交接摘要误导新模块。
 - `reset` 默认保留业务产物目录 `src`、`server`、`proto`、`assets`、`config/excel_src` 和 `config/csv_export`。
 - `reset --with-outputs --clean-cache` 会额外清空上述业务产物目录并清理 Python 缓存。

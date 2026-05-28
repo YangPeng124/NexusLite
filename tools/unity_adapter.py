@@ -522,6 +522,129 @@ def copy_source_to_target(source, target_root):
     return copied
 
 
+def sprite_meta_template(guid):
+    return f"""fileFormatVersion: 2
+guid: {guid}
+TextureImporter:
+  internalIDToNameTable: []
+  externalObjects: {{}}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {{x: 0.5, y: 0.5}}
+  spritePixelsToUnits: 100
+  spriteBorder: {{x: 0, y: 0, z: 0, w: 0}}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: {uuid.uuid4().hex[:24]}0000000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable: {{}}
+  mipmapLimitGroupName: 
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+"""
+
+
+def ensure_sprite_meta(png_path):
+    meta_path = Path(str(png_path) + ".meta")
+    if not meta_path.exists():
+        meta_path.write_text(sprite_meta_template(uuid.uuid4().hex), encoding="utf-8")
+        return {"path": str(meta_path), "action": "created"}
+
+    text = meta_path.read_text(encoding="utf-8")
+    updated = text
+    replacements = {
+        "enableMipMap: 1": "enableMipMap: 0",
+        "nPOTScale: 1": "nPOTScale: 0",
+        "spriteMode: 0": "spriteMode: 1",
+        "alphaIsTransparency: 0": "alphaIsTransparency: 1",
+        "textureType: 0": "textureType: 8",
+    }
+    for old, new in replacements.items():
+        updated = updated.replace(old, new)
+    if updated != text:
+        meta_path.write_text(updated, encoding="utf-8")
+        return {"path": str(meta_path), "action": "updated"}
+    return {"path": str(meta_path), "action": "unchanged"}
+
+
+def ensure_copied_art_pngs_are_sprites(config, copied):
+    project_path = unity_project_path(config)
+    art_root = (project_path / config.get("art_output_root", "Assets/Game/Art")).resolve()
+    ensured = []
+    for item in copied:
+        path = Path(item)
+        if path.suffix.lower() != ".png":
+            continue
+        try:
+            path.resolve().relative_to(art_root)
+        except ValueError:
+            continue
+        ensured.append(ensure_sprite_meta(path))
+    return ensured
+
+
 def sync_unity_module(module_id, config_path=None):
     ensure_result = ensure_unity_project(config_path=config_path)
     if not ensure_result.get("ok"):
@@ -558,6 +681,7 @@ def sync_unity_module(module_id, config_path=None):
             skipped.append({"source": str(source), "reason": "missing"})
             continue
         copied.extend(copy_source_to_target(source, target_root))
+    sprite_meta = ensure_copied_art_pngs_are_sprites(config, copied)
 
     result = {
         "ok": True,
@@ -565,6 +689,7 @@ def sync_unity_module(module_id, config_path=None):
         "unity_project_path": str(project_path),
         "copied_count": len(copied),
         "copied_files": copied,
+        "sprite_meta": sprite_meta,
         "skipped": skipped,
         "ensure": ensure_result,
     }
@@ -781,6 +906,52 @@ def validate_spec_file(path, schema_name):
     for field, expected_type in schema.get("properties", {}).items():
         if field in data and not _validate_json_value(data[field], expected_type):
             errors.append(f"{path}.{field}: expected {expected_type}")
+    if schema_name == "unity_ui_spec.schema.json":
+        errors.extend(validate_unity_ui_layout(path, data))
+    return errors
+
+
+def is_number(value):
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+
+def validate_unity_ui_layout(path, data):
+    visible_types = {
+        "image",
+        "panel",
+        "button",
+        "input",
+        "inputfield",
+        "tmp_inputfield",
+        "tmp_input",
+        "text",
+        "tmp_text",
+        "scrollview",
+        "virtuallist",
+    }
+    errors = []
+
+    def walk(nodes, prefix):
+        if not isinstance(nodes, list):
+            return
+        for index, node in enumerate(nodes):
+            if not isinstance(node, dict):
+                errors.append(f"{path}: node {prefix}{index} must be object")
+                continue
+            name = node.get("name") or f"#{index}"
+            node_type = str(node.get("type", "panel")).lower()
+            node_path = f"{prefix}{name}"
+            if node_type in visible_types:
+                rect = node.get("rect")
+                if not isinstance(rect, list) or len(rect) != 4 or not all(is_number(item) for item in rect):
+                    errors.append(f"{path}: visible UI node {node_path} must declare numeric rect [x,y,width,height]")
+                elif node.get("anchor") != "stretch" and (rect[2] <= 0 or rect[3] <= 0):
+                    errors.append(f"{path}: visible UI node {node_path} rect width/height must be positive")
+            children = node.get("children", [])
+            if children:
+                walk(children, f"{node_path}/")
+
+    walk(data.get("nodes", []), "")
     return errors
 
 

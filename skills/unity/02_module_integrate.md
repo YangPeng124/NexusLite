@@ -20,11 +20,11 @@ format: stage_skill
 
 阶段目标：
 1. 同步前自动确保工作区 Unity 工程存在、已引用 flow package 且必需目录齐全；若尚未绑定工程，返回需要工程名称的阻塞结果，由调度中枢询问 Owner。
-2. 将 NexusLite 模块产物同步到 Unity 工程。
-3. 校验 UI 描述和 QA 测试 spec。
+2. 将 NexusLite 模块产物同步到 Unity 工程，并确保同步到 Unity Art 目录的 PNG 使用 Sprite 导入设置。
+3. 校验 UI 描述和 QA 测试 spec；UI 可见节点必须声明合法 `rect` 布局。
 4. 生成或更新模块 UI prefab，并按 UI spec 中的 `controller_type` 挂载业务 `PanelController`。
 5. 根据 UI spec `bindings` 给 `PanelController` 注入 TMP_InputField、Button、Text 等字段。
-6. 检查 prefab 可加载、controller 已挂载、binding 路径完整。
+6. 检查 prefab 可加载、controller 已挂载、binding 路径完整，并避免缺少布局的 UI spec 进入 prefab 构建。
 7. 生成或校验单一 `GameEntry.unity`，并为模块生成 LaunchProfile。
 8. 输出同步、spec、prefab、GameEntry 和 LaunchProfile 报告。
 

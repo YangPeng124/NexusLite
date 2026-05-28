@@ -66,7 +66,7 @@ NexusLite 轻量多 Agent 工作流目录结构说明
 │   ├── table_store.py
 │   │   └── tasks JSON 表读写、加锁和 schema 校验。
 │   ├── unity_adapter.py
-│   │   └── Unity 工程创建、包引用、模块同步、Prefab / QA 命令适配。
+│   │   └── Unity 工程创建、包引用、模块同步、Prefab / QA 命令适配；校验 UI 节点布局并确保 Art PNG 按 Sprite 导入。
 │   └── art_generator.py
 │       └── 根据 art 契约生成 2D PNG 占位资源。
 │
@@ -111,7 +111,7 @@ NexusLite 轻量多 Agent 工作流目录结构说明
 │   ├── unity_sync_reports/
 │   │   └── 模块同步到 Unity 工程的报告。
 │   ├── unity_spec_reports/
-│   │   └── Unity UI / QA spec 校验报告。
+│   │   └── Unity UI / QA spec 校验报告；UI 可见节点缺少合法 rect 时会记录失败。
 │   └── unity_check_reports/
 │       └── Unity 编译、Prefab、Bootstrap、QA 执行报告和日志。
 │

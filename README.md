@@ -72,7 +72,7 @@ python3 tools/workflow_runner.py unity-pipeline --module-id account_register
 
 `unity-sync` 会在同步模块前自动执行 `unity-project-ensure`。若工作区尚未绑定 Unity 工程，调度中枢必须先询问 Owner 工程名称，再用 `unity-project-ensure --project-name <name>` 按 `unity/template_project` 创建工程、引用 `unity/flow_package`、创建必需输出目录，并在 `tasks/project_table.json`、`tasks/unity_project_reports` 和 `tasks/stage_report_table.json` 中记录结果。
 
-进入 Unity 集成时优先使用 `unity-pipeline`，由 Unity Agent 串行执行工程确保、模块同步、UI/QA spec 校验、prefab 生成和检查、`GameEntry.unity` 构建、LaunchProfile 生成、Unity 编译和 Unity QA。若任一步失败，pipeline 报告会记录阻塞步骤，不会把 `unity-sync` 成功当作 Unity 阶段完成。
+进入 Unity 集成时优先使用 `unity-pipeline`，由 Unity Agent 串行执行工程确保、模块同步、UI/QA spec 校验、prefab 生成和检查、`GameEntry.unity` 构建、LaunchProfile 生成、Unity 编译和 Unity QA。若任一步失败，pipeline 报告会记录阻塞步骤，不会把 `unity-sync` 成功当作 Unity 阶段完成。UI spec 的可见节点必须声明合法 `rect`；同步到 Unity Art 目录的 PNG 会自动确保按 Sprite 导入。
 
 ## NexusLite Console
 
@@ -131,7 +131,7 @@ NEXUSLITE_IMAGE_MODEL=图片模型名称
 - `auto_check`：协议兼容、资源规范、依赖扫描工具
 - `skills`：各 Agent 技能接口定义，Unity 工程执行能力由 `skills/unity` 维护
 - `config/unity_project.json`：Unity 工程路径、同步目录和 batchmode 配置
-- `tools/unity_adapter.py`：Unity 工程同步和检查适配器
+- `tools/unity_adapter.py`：Unity 工程同步和检查适配器，包含 UI 布局 spec 校验和 Art PNG Sprite 导入保障
 - `unity/template_project`：轻量 Unity 模板工程骨架
 - `unity/flow_package`：Unity 流程工具包，包含 Editor 工具、测试基座、运行时公共组件、GameEntry / LaunchProfile 和 prefab controller 绑定能力
 

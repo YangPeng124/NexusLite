@@ -62,3 +62,5 @@ Unity 阶段自动推进规则：
 - 模块通过 `consistency-check` 后，调度中枢应优先分发 Unity Agent 执行 `unity-pipeline`。
 - `unity-pipeline` 成功前不得把 `unity-sync` 成功视为 Unity 阶段完成。
 - 若 pipeline 返回 `blocked_step`，调度中枢必须向 Owner 汇报阻塞步骤、原因和下一步，不得继续联调。
+- 若 `unity-spec-validate` 因 UI 可见节点缺少合法 `rect` 失败，调度中枢必须退回对应客户端 UI spec 产出修复。
+- 若 Unity UI 图片缺少 Sprite 导入设置，`unity-sync` 应自动生成或修正 Art PNG 的 `.meta`，不要求业务 Agent 手写 Unity `.meta`。

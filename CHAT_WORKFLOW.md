@@ -169,6 +169,8 @@ NexusLite Console 是本地只读观察面板，用于查看模块进度、契�
 8. 业务模块产出不得修改 `unity/`；该目录是 Unity 新工程模板和流程工具包等基础设施，只能在 Owner 明确提出 Unity 基础设施修改任务时改动。
 9. 客户端模块若需要可点击 UI，客户端 Agent 必须提供业务 Controller 与 Unity `PanelController`。`PanelController` 只负责采集输入、监听按钮、调用业务 Controller 和刷新 UI，不承载核心业务规则。
 10. UI spec 可声明 `controller_type` 与 `bindings`，Unity Agent 负责在 prefab 生成时挂载该 `PanelController` 并注入字段。
+11. UI spec 中 `image`、`button`、`input`、`text`、`panel` 等可见节点必须声明合法 `rect`；缺失布局必须在 `unity-spec-validate` 阶段阻塞。
+12. 同步到 Unity Art 目录的 PNG 会由 Unity 同步阶段确保 `.meta` 使用 Sprite 导入设置，避免 UI Image 无法加载 Sprite。
 
 ## 业务任务允许改动范围
 普通业务需求默认只允许改动以下范围：

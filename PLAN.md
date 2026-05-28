@@ -122,8 +122,8 @@ blocked
 1. 首次进入 Unity 阶段且工作区尚未绑定 Unity 工程时，调度中枢必须询问 Owner 工程名称。
 2. 获得工程名称后自动确保工作区绑定的 Unity 工程存在：按 `unity/template_project` 创建工程、引用 `unity/flow_package`、创建必需输出目录，并将初始化事实写入 `project_table`。
 3. 后续模块复用同一个 Unity 工程；若工程存在且验证通过，不重复创建。
-4. 将模块产物同步到配置的 Unity 工程。
-5. 校验 UI 描述和 QA 测试 spec。
+4. 将模块产物同步到配置的 Unity 工程；同步到 Unity `Assets/Game/Art/<module_id>` 的 PNG 必须自动确保按 Sprite 类型导入。
+5. 校验 UI 描述和 QA 测试 spec；UI spec 中可见节点必须声明合法 `rect` 布局，避免 prefab 生成后控件全部落在默认中心点。
 6. 调用已有 Unity 基础设施生成或检查模块 UI prefab，并按 UI spec 挂载业务 `PanelController`、注入 UI 字段绑定。
 7. 生成或校验单一正式入口 `GameEntry.unity`，并为当前模块生成 `LaunchProfile`。
 8. 执行 Unity 编译、EditMode / PlayMode 或 QA 检查。
